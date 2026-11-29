@@ -1,0 +1,70 @@
+{
+  "name": "iqc-maker",
+  "version": "1.0.0",
+  "description": "Generator fake chat WhatsApp gaya iPhone (iQC) dengan reply chat, font SF Pro, emoji Apple, dan 80+ tema warna yang bisa dikustom penuh.",
+  "main": "./src/index.js",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "index.mjs",
+    "index.d.ts",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/run.js",
+    "preview": "node examples/all-themes.js"
+  },
+  "keywords": [
+    "iqc",
+    "iqc-maker",
+    "fake-chat",
+    "whatsapp",
+    "iphone",
+    "ios",
+    "quote",
+    "quoted-chat",
+    "canvas",
+    "baileys",
+    "bot",
+    "sticker",
+    "maker"
+  ],
+  "author": "Lynx Decode (https://github.com/Lynxcode-id)",
+  "contributors": [
+    {
+      "name": "Ditzzx",
+      "url": "https://github.com/Ditzzx-vibecoder"
+    },
+    {
+      "name": "Lynx Decode",
+      "url": "https://github.com/Lynxcode-id"
+    }
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lynxcode-id/iqc-maker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lynxcode-id/iqc-maker/issues"
+  },
+  "homepage": "https://github.com/Lynxcode-id/iqc-maker#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65"
+  },
+  "sideEffects": false
+}

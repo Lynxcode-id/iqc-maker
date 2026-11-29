@@ -1,0 +1,7 @@
+node_modules/
+test/output/
+iqc-themes/
+*.png
+!docs/**/*.png
+*.tgz
+.DS_Store
