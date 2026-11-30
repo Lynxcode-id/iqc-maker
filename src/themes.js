@@ -1,6 +1,7 @@
 'use strict'
 
 const { deepMerge, alpha, mix, lighten, darken, isObject } = require('./utils')
+const { DEFAULT_THEME } = require('./constants')
 
 function buildTheme(def = {}) {
     const mode = def.mode === 'dark' ? 'dark' : 'light'
@@ -18,9 +19,11 @@ function buildTheme(def = {}) {
         name: def.name || 'custom',
         label: def.label || def.name || 'Custom',
         mode,
+        style: def.style || 'glass',
         category: def.category || 'custom',
-        background: { image: null, gradient, blobs },
+        background: { image: null, gradient, blobs, chat: def.chat || null },
         statusBar: {
+            style: def.statusBarStyle || 'notch',
             text: ink,
             inactive: alpha(ink, 0.3),
             battery: {
@@ -40,6 +43,7 @@ function buildTheme(def = {}) {
             shadow: dark ? 'rgba(0,0,0,0.45)' : alpha(accent, 0.28),
             plusBg: dark ? '#3a3a3c' : '#e7e7e9',
             plusIcon: dark ? '#aeaeb2' : '#7b7b80',
+            border: null,
         },
         bubble: {
             bg: surface,
@@ -48,6 +52,7 @@ function buildTheme(def = {}) {
             shadow: dark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.08)',
             mediaTimeBg: 'rgba(0,0,0,0.38)',
             mediaTimeText: '#ffffff',
+            tail: true,
         },
         reply: {
             bg: dark ? mix(surface, accent, 0.18) : mix(accent, '#ffffff', 0.9),
@@ -69,6 +74,9 @@ function buildTheme(def = {}) {
             icon: ink,
             danger: def.danger || (dark ? '#ff453a' : '#c10b27'),
             divider: dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)',
+            card: dark ? alpha(mix(surface, '#000000', 0.15), 0.9) : 'rgba(255,255,255,0.88)',
+            cardBorder: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+            separator: dark ? 'rgba(255,255,255,0.09)' : 'rgba(60,60,67,0.16)',
         },
     }
     return def.overrides ? deepMerge(base, def.overrides) : base
@@ -78,6 +86,50 @@ const L = (name, label, background, blobs, accent, extra = {}) =>
     ({ name, label, mode: 'light', background, blobs, accent, ...extra })
 const D = (name, label, background, blobs, accent, extra = {}) =>
     ({ name, label, mode: 'dark', background, blobs, accent, ...extra })
+
+const WHATSAPP = [
+    D('whatsapp', 'WhatsApp iOS Dark', ['#0b0b0d', '#0b0b0d', '#0b0b0d'], ['#0b0b0d', '#0b0b0d', '#0b0b0d', '#0b0b0d'], '#21c063', {
+        style: 'native',
+        statusBarStyle: 'classic',
+        highlight: 'rgba(0,0,0,0)',
+        surface: '#1f1f22',
+        danger: '#ff453a',
+        chat: {
+            header: '#151517', avatar: '#2c2c2e', accent: '#163a5c',
+            incoming: '#2a2a2d', outgoing: '#0d4a3e', blur: 16, overlay: 'rgba(0,0,0,0.38)',
+        },
+        overrides: {
+            statusBar: { battery: { fill: '#ffffff', charging: '#34c759', border: 'rgba(255,255,255,0.55)', cap: 'rgba(255,255,255,0.55)' } },
+            pill: { bg: '#1c1c1e', underlay: null, shadow: 'rgba(0,0,0,0.5)', plusBg: '#3a3a3c', plusIcon: '#c7c7cc', border: 'rgba(255,255,255,0.08)' },
+            bubble: { bg: '#1f1f22', text: '#ffffff', time: '#8d8d92', shadow: 'rgba(0,0,0,0.3)', tail: false },
+            reply: { bg: '#2a2a2e', bar: '#21c063', name: '#21c063', text: '#a8a8ad' },
+            menu: {
+                card: 'rgba(30,30,32,0.9)', cardBorder: 'rgba(255,255,255,0.06)', separator: 'rgba(255,255,255,0.09)',
+                text: '#ffffff', icon: '#ffffff', danger: '#ff453a', shadow: 'rgba(0,0,0,0.55)',
+            },
+        },
+    }),
+    L('whatsapp-light', 'WhatsApp iOS Light', ['#f2ede6', '#f2ede6', '#f2ede6'], ['#f2ede6', '#f2ede6', '#f2ede6', '#f2ede6'], '#1fa855', {
+        style: 'native',
+        statusBarStyle: 'classic',
+        highlight: 'rgba(0,0,0,0)',
+        danger: '#ff3b30',
+        chat: {
+            header: '#f7f7f7', avatar: '#d1d1d6', accent: '#b9d7f5',
+            incoming: '#ffffff', outgoing: '#d6f5cc', blur: 16, overlay: 'rgba(255,255,255,0.2)',
+        },
+        overrides: {
+            statusBar: { battery: { fill: '#000000', charging: '#34c759' } },
+            pill: { bg: '#ffffff', underlay: null, shadow: 'rgba(0,0,0,0.12)', plusBg: '#ececee', plusIcon: '#6d6d72', border: 'rgba(0,0,0,0.05)' },
+            bubble: { bg: '#ffffff', text: '#000000', time: '#8a8a8e', shadow: 'rgba(0,0,0,0.08)', tail: false },
+            reply: { bg: '#f1f1f3', bar: '#1fa855', name: '#1fa855', text: '#6b6b70' },
+            menu: {
+                card: 'rgba(255,255,255,0.92)', cardBorder: 'rgba(0,0,0,0.04)', separator: 'rgba(60,60,67,0.16)',
+                text: '#000000', icon: '#000000', danger: '#ff3b30', shadow: 'rgba(0,0,0,0.12)',
+            },
+        },
+    }),
+]
 
 const COLORS = [
     L('blue', 'Blue', ['#e8f4fa', '#d4ebf8', '#bfe0f6'], ['#5dade2', '#85c1e9', '#3498db', '#2e86c1'], '#3a8ee6', { underlay: '#b6dff4' }),
@@ -172,6 +224,7 @@ function darkVariant(def) {
 }
 
 const DEFINITIONS = [
+    ...WHATSAPP.map(d => ({ ...d, category: 'whatsapp' })),
     ...COLORS.map(d => ({ ...d, category: 'colors' })),
     ...COLORS.filter(d => !['white', 'gray', 'silver'].includes(d.name)).map(darkVariant),
     ...MONO_DARK.map(d => ({ ...d, category: 'dark' })),
@@ -186,7 +239,9 @@ const ALIASES = new Map(Object.entries({
     'merah-muda': 'pink', coklat: 'brown', cokelat: 'brown', abu: 'gray', 'abu-abu': 'gray', grey: 'gray', putih: 'white',
     hitam: 'black', item: 'black', gelap: 'dark', emas: 'gold', perak: 'silver', laut: 'ocean', langit: 'sky', pantai: 'beach',
     hutan: 'forest', gurun: 'desert', gunung: 'volcano', senja: 'sunset', fajar: 'sunrise', malam: 'midnight', galaksi: 'galaxy',
-    default: 'blue', light: 'white', ios: 'dark', violet: 'purple', rose: 'rosegold',
+    default: 'whatsapp', bawaan: 'whatsapp', wa: 'whatsapp', 'wa-dark': 'whatsapp', 'whatsapp-dark': 'whatsapp',
+    'wa-light': 'whatsapp-light', 'wa-terang': 'whatsapp-light', 'whatsapp-terang': 'whatsapp-light',
+    light: 'white', ios: 'dark', violet: 'purple', rose: 'rosegold',
 }))
 
 const normalize = name => String(name || '').trim().toLowerCase().replace(/[\s_]+/g, '-')
@@ -206,9 +261,9 @@ function resolveName(name) {
 function getTheme(theme, overrides) {
     let base
     if (isObject(theme)) {
-        base = theme.background && Array.isArray(theme.background) ? buildTheme(theme) : deepMerge(THEMES.get('blue'), theme)
+        base = theme.background && Array.isArray(theme.background) ? buildTheme(theme) : deepMerge(THEMES.get(DEFAULT_THEME), theme)
     } else {
-        const key = resolveName(theme || 'blue')
+        const key = resolveName(theme || DEFAULT_THEME)
         if (!key) throw new RangeError(`[iqc-maker] Tema "${theme}" tidak ditemukan. Lihat listThemes().`)
         base = THEMES.get(key)
     }
@@ -218,7 +273,7 @@ function getTheme(theme, overrides) {
 function registerTheme(name, theme) {
     const key = normalize(name)
     if (!key) throw new TypeError('[iqc-maker] Nama tema wajib diisi')
-    const built = isObject(theme) && Array.isArray(theme.background) ? buildTheme({ ...theme, name: key }) : deepMerge(getTheme(theme?.extends || 'blue'), theme, { name: key })
+    const built = isObject(theme) && Array.isArray(theme.background) ? buildTheme({ ...theme, name: key }) : deepMerge(getTheme(theme && theme.extends ? theme.extends : DEFAULT_THEME), theme, { name: key })
     delete built.extends
     THEMES.set(key, built)
     return built

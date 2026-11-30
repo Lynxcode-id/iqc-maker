@@ -1,7 +1,7 @@
 {
   "name": "iqc-maker",
-  "version": "1.0.0",
-  "description": "Generator fake chat WhatsApp gaya iPhone (iQC) dengan reply chat, font SF Pro, emoji Apple, dan 80+ tema warna yang bisa dikustom penuh.",
+  "version": "1.0.4",
+  "description": "Generator fake chat WhatsApp gaya iPhone (iQC) dengan reply chat, font SF Pro, emoji Apple, tema bawaan WhatsApp iOS, dan 88 tema warna yang bisa dikustom penuh.",
   "main": "./src/index.js",
   "module": "./index.mjs",
   "types": "./index.d.ts",

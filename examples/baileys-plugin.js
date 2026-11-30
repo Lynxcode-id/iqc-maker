@@ -42,7 +42,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         return conn.sendMessage(m.chat, { text: makeUI('I Q C  T H E M E S', body) }, { quoted: m })
     }
 
-    let theme = 'blue'
+    let theme = 'whatsapp'
     if (args[0] && args[0].startsWith('-')) {
         const picked = resolveTheme(args.shift().slice(1))
         if (!picked) return conn.sendMessage(m.chat, { text: makeUI('I Q C', `⚠️ Tema tidak ada.\nKetik ${usedPrefix + command} themes`) }, { quoted: m })

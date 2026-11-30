@@ -26,22 +26,48 @@ const ICONS = {
     ],
 }
 
+const NATIVE_ICONS = {
+    reply: [{ d: 'M9 14 4 9l5-5' }, { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11' }],
+    forward: [{ d: 'm15 14 5-5-5-5' }, { d: 'M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13' }],
+    copy: [
+        { d: 'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' },
+        { d: 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2' },
+    ],
+    star: [{ d: 'M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z' }],
+    trash: [
+        { d: 'M3 6h18' },
+        { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' },
+        { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' },
+        { d: 'M10 11v6' },
+        { d: 'M14 11v6' },
+    ],
+    more: [
+        { d: 'M3.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z', fill: true },
+        { d: 'M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z', fill: true },
+        { d: 'M17.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z', fill: true },
+    ],
+}
+
 const SIZE = { reply: 30, forward: 30, copy: 37, star: 32, trash: 36, more: 32 }
 const STROKE = { default: 2.6, trash: 2.3 }
+const NATIVE_SIZE = { reply: 29, forward: 29, copy: 27, star: 30, trash: 29, more: 30 }
+const NATIVE_STROKE = 2.2
 const cache = new Map()
 
-function drawIcon(ctx, name, cx, cy, color) {
-    const size = SIZE[name] || 30
+function drawIcon(ctx, name, cx, cy, color, set = 'glass') {
+    const native = set === 'native'
+    const ops = native ? NATIVE_ICONS[name] : ICONS[name]
+    const size = (native ? NATIVE_SIZE[name] : SIZE[name]) || 30
     const k = size / 24
     ctx.save()
     ctx.translate(cx - size / 2, cy - size / 2)
     ctx.scale(k, k)
     ctx.strokeStyle = color
     ctx.fillStyle = color
-    ctx.lineWidth = (STROKE[name] || STROKE.default) / k
+    ctx.lineWidth = (native ? NATIVE_STROKE : STROKE[name] || STROKE.default) / k
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (const op of ICONS[name]) {
+    for (const op of ops) {
         let p = cache.get(op.d)
         if (!p) { p = new Path2D(op.d); cache.set(op.d, p) }
         if (op.fill) ctx.fill(p)
@@ -50,4 +76,4 @@ function drawIcon(ctx, name, cx, cy, color) {
     ctx.restore()
 }
 
-module.exports = { drawIcon, ICONS }
+module.exports = { drawIcon, ICONS, NATIVE_ICONS }

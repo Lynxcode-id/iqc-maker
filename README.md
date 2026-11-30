@@ -1,15 +1,17 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/its-dinda/image/main/1796010343636.jpeg" alt="iqc-maker" width="100%" style="aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px;" />
+
 # iqc-maker
 
 **Generator fake chat WhatsApp gaya iPhone (iQC)**
-lengkap dengan bubble reply, font SF Pro, emoji Apple, dan **86 tema warna** yang bisa diatur sampai detail terkecil.
+lengkap dengan bubble reply, font SF Pro, emoji Apple, dan **88 tema warna** yang bisa diatur sampai detail terkecil.
 
 [![npm](https://img.shields.io/npm/v/iqc-maker?color=0a84ff)](https://www.npmjs.com/package/iqc-maker)
 [![node](https://img.shields.io/node/v/iqc-maker)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/iqc-maker)](./LICENSE)
 
-Dibuat pertama kali oleh **Ditzzx** • Disempurnakan oleh **Lynx Decode**
+[Instalasi](#instalasi) • [Mulai Cepat](#mulai-cepat) • [Tema](#tema) • [API](#api) • [Contoh Bot](#contoh-plugin-bot-whatsapp-baileys)
 
 </div>
 
@@ -35,7 +37,7 @@ Dibuat pertama kali oleh **Ditzzx** • Disempurnakan oleh **Lynx Decode**
 - [Contoh plugin bot WhatsApp (Baileys)](#contoh-plugin-bot-whatsapp-baileys)
 - [TypeScript](#typescript)
 - [FAQ & troubleshooting](#faq--troubleshooting)
-- [Kredit](#kredit)
+- [Kontributor](#kontributor)
 - [Lisensi](#lisensi)
 
 ---
@@ -46,7 +48,8 @@ Dibuat pertama kali oleh **Ditzzx** • Disempurnakan oleh **Lynx Decode**
 - 💬 **Reply chat**: nama pengirim + kutipan 2 baris, warna bar bisa diatur per pesan.
 - 🔤 **Font SF Pro Text asli**: Regular, Semibold, Bold. Jarak antarbaris dan jarak teks ke jam sudah dirapikan.
 - 😀 **Emoji Apple** di teks, nama, reply, dan reaction bar.
-- 🎨 **86 tema**: warna dasar, versi dark tiap warna, hitam/AMOLED, sampai tema alam (laut, hutan, aurora, galaksi, gunung berapi, ...).
+- 📱 **Tema bawaan `whatsapp`** yang mirip menu WhatsApp iOS asli: ikon di kanan, garis pemisah, kotak "Lainnya..." terpisah, background chat blur, dan status bar operator.
+- 🎨 **88 tema**: tema WhatsApp iOS, warna dasar, versi dark tiap warna, hitam/AMOLED, sampai tema alam (laut, hutan, aurora, galaksi, gunung berapi, ...).
 - 🛠️ **Kustom penuh**: tiap warna bisa di-override, bisa bikin tema sendiri, bisa pakai wallpaper sendiri.
 - 🖼️ **Gambar** di dalam bubble (dengan atau tanpa caption).
 - 🌐 Label menu dalam **9 bahasa**, atau tulis sendiri.
@@ -150,6 +153,39 @@ Pakai nama tema:
 await render({ text: 'halo', theme: 'aurora' })
 ```
 
+### Tema bawaan: `whatsapp`
+
+Kalau `theme` nggak diisi, yang dipakai adalah **`whatsapp`**, tampilan menu WhatsApp iOS dark mode versi terbaru:
+
+- Background chat WhatsApp yang di-blur.
+- Status bar gaya lama: sinyal + operator di kiri, jam di tengah, Wi-Fi + persen baterai di kanan.
+- Reaction bar gelap dengan tombol **+**.
+- Bubble tanpa ekor.
+- Menu dalam kartu, teks di kiri, ikon outline di kanan, garis pemisah di tiap baris, dan **Lainnya...** di kartu terpisah.
+
+```js
+await render({ text: 'anjay kamu bohong' })                    // otomatis tema whatsapp
+await render({ text: 'versi terang', theme: 'whatsapp-light' })
+await render({ text: 'halo', carrier: 'TELKOMSEL', network: 'LTE', battery: 88 })
+```
+
+#### Gaya menu: `native` vs `glass`
+
+Ada dua gaya tampilan:
+
+| Gaya | Dipakai oleh | Ciri |
+|------|--------------|------|
+| `native` | `whatsapp`, `whatsapp-light` | Kartu menu ala WhatsApp iOS, ikon di kanan, ada garis pemisah. |
+| `glass`  | Semua tema lain & tema custom | Panel kaca melengkung, ikon di kiri (gaya iQC klasik). |
+
+Gaya bisa dipaksa untuk tema apa pun:
+
+```js
+await render({ text: 'pink tapi gaya WA', theme: 'pink', style: 'native' })
+await render({ text: 'WA tapi gaya kaca', theme: 'whatsapp', style: 'glass' })
+await render({ text: 'status bar notch', theme: 'whatsapp', statusBarStyle: 'notch' })
+```
+
 ### Daftar tema bawaan
 
 Lihat semuanya lewat kode:
@@ -162,9 +198,13 @@ listThemes('dark')    // semua tema mode gelap (sesuai mode)
 listThemes('earth')   // tema alam
 ```
 
+#### 📱 WhatsApp iOS (`whatsapp`): 2
+
+`whatsapp` (default) · `whatsapp-light`
+
 #### 🎨 Warna dasar (`colors`): 22
 
-`blue` (default) · `pink` · `red` · `orange` · `yellow` · `lime` · `green` · `mint` · `teal` · `cyan` · `navy` · `indigo` · `purple` · `lavender` · `magenta` · `peach` · `brown` · `gray` · `white` · `gold` · `silver` · `rosegold`
+`blue` · `pink` · `red` · `orange` · `yellow` · `lime` · `green` · `mint` · `teal` · `cyan` · `navy` · `indigo` · `purple` · `lavender` · `magenta` · `peach` · `brown` · `gray` · `white` · `gold` · `silver` · `rosegold`
 
 #### 🌑 Versi gelap tiap warna (`colors-dark`): 19
 
@@ -197,7 +237,9 @@ Nama tema nggak case-sensitive, dan spasi/underscore otomatis jadi `-`.
 | `hitam`, `item` | `black` |
 | `gelap`, `ios` | `dark` |
 | `putih`, `light` | `white` |
-| `biru`, `default` | `blue` |
+| `default`, `bawaan`, `wa`, `wa-dark` | `whatsapp` |
+| `wa-light`, `wa-terang` | `whatsapp-light` |
+| `biru` | `blue` |
 | `biru-tua` / `biru-muda` | `navy` / `sky` |
 | `merah` · `merah-muda` | `red` · `pink` |
 | `oren`, `oranye`, `jingga` | `orange` |
@@ -312,14 +354,18 @@ Semua key di bawah ini bisa di-override lewat `colors`, `registerTheme`, atau `c
 ```js
 {
     name: 'blue', label: 'Blue', mode: 'light', category: 'colors',
+    style: 'glass',                          // 'glass' | 'native'
     background: {
         image: null,                         // path | url | Buffer
         gradient: ['#e8f4fa', '#d4ebf8', '#bfe0f6'],
         blobs: ['rgba(255,255,255,0.9)', '#5dade2', '#85c1e9', '#3498db', '#2e86c1'],
         solid: undefined,                    // isi untuk warna polos
         dim: undefined,                      // penggelap wallpaper
+        chat: null,                          // background chat blur (tema whatsapp)
+        // chat: { header, avatar, accent, incoming, outgoing, blur: 16, overlay }
     },
     statusBar: {
+        style: 'notch',                      // 'notch' | 'classic'
         text: '#000000',                     // jam, sinyal, 4G
         inactive: 'rgba(0,0,0,0.3)',         // bar sinyal kosong
         battery: { body, border, cap, fill, low, charging, bolt, boltStroke },
@@ -327,16 +373,19 @@ Semua key di bawah ini bisa di-override lewat `colors`, `registerTheme`, atau `c
     pill: {                                  // reaction bar
         bg: '#ffffff', underlay: '#b6dff4', shadow: 'rgba(...)',
         plusBg: '#e7e7e9', plusIcon: '#7b7b80',
+        border: null,                        // garis tepi reaction bar
     },
     bubble: {
         bg: '#ffffff', text: '#000000', time: '#7d7d82', shadow: 'rgba(0,0,0,0.08)',
         mediaTimeBg: 'rgba(0,0,0,0.38)', mediaTimeText: '#ffffff',
+        tail: true,                          // ekor bubble
     },
     reply: { bg: '#e8f3fc', bar: '#3a8ee6', name: '#2b7fd8', text: '#5b5b60' },
     menu: {
         shadow, overlay,                     // overlay = penggelap glass (dark mode)
         tintTop, tintBottom, sheen, glow, spec, rimTop, rimBottom,
         text: '#000000', icon: '#000000', danger: '#c10b27', divider: 'rgba(0,0,0,0.15)',
+        card, cardBorder, separator,         // dipakai gaya native
     },
 }
 ```
@@ -352,7 +401,12 @@ Format warna yang didukung: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `r
 | `text`        | `string` | — | Isi pesan. Mendukung `\n` dan emoji. Wajib diisi kalau `image` kosong. |
 | `image`       | `Buffer \| string` | `null` | Gambar di dalam bubble (path / URL / Buffer). |
 | `reply`       | `{ name, text, color? }` | `null` | Bubble reply. |
-| `theme`       | `string \| object` | `'blue'` | Nama tema, alias, atau objek tema. |
+| `theme`       | `string \| object` | `'whatsapp'` | Nama tema, alias, atau objek tema. |
+| `style`       | `'native' \| 'glass'` | ikut tema | Paksa gaya menu. |
+| `statusBarStyle` | `'classic' \| 'notch'` | ikut tema | Paksa gaya status bar. |
+| `carrier`     | `string` | `'INDOSAT'` | Nama operator (status bar `classic`). `''` untuk menyembunyikan. |
+| `wifi`        | `boolean` | `true` | Ikon Wi-Fi di status bar `classic`. |
+| `batteryPercent` | `boolean` | `true` | Persen baterai di status bar `classic`. |
 | `colors`      | `object` | — | Override sebagian warna tema. |
 | `background`  | `string \| Buffer \| object` | — | Wallpaper / warna polos / override background. |
 | `time`        | `string` | jam sekarang | Jam di status bar, misalnya `'00.56'`. |
@@ -482,8 +536,8 @@ Contoh untuk struktur plugin `handler` ala bot MD (ESM):
 import { render, resolveTheme, listThemes } from 'iqc-maker'
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-    let theme = 'blue'
-    if (args[0] && args[0].startsWith('-')) theme = resolveTheme(args.shift().slice(1)) || 'blue'
+    let theme = 'whatsapp'
+    if (args[0] && args[0].startsWith('-')) theme = resolveTheme(args.shift().slice(1)) || 'whatsapp'
 
     const q = m.quoted ? m.quoted : m
     const mime = (q.msg || q).mimetype || ''
@@ -570,14 +624,16 @@ Pakai `scale: 2` (1180×2560) atau `format: 'webp'`.
 
 ---
 
-## Kredit
+## Kontributor
 
-| | Peran |
+| Kontributor | Peran |
 |---|---|
+| **[Lynx Decode](https://github.com/Lynxcode-id)** | Maintainer: reply chat, font SF Pro, perbaikan spacing, sistem tema, tema WhatsApp iOS, versi npm |
 | **[Ditzzx](https://github.com/Ditzzx-vibecoder)** | Pembuat pertama iQC canvas & penyedia emoji map Apple |
-| **[Lynx Decode](https://github.com/Lynxcode-id)** | Penyempurna & maintainer: reply chat, font SF Pro, perbaikan spacing, sistem tema, versi npm |
 
-Kalau memakai atau memodifikasi package ini, tolong tetap cantumkan kedua nama di atas. 🙏
+Ikon menu gaya `native` diadaptasi dari [Lucide](https://lucide.dev) (lisensi ISC).
+
+Kalau memakai atau memodifikasi package ini, tolong tetap cantumkan nama para kontributor di atas. 🙏
 
 ---
 

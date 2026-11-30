@@ -32,6 +32,29 @@ const LAYOUT = Object.freeze({
             { y: 1035, key: 'more', icon: 'more' },
         ],
     },
+    native: {
+        menu: {
+            top: 20, x: 26, w: 372, r: 20, rowH: 64, gap: 12,
+            labelX: 50, iconCx: 357, fontSize: 21.5, weight: 'regular',
+            rows: [
+                { key: 'reply', icon: 'reply' },
+                { key: 'forward', icon: 'forward' },
+                { key: 'copy', icon: 'copy' },
+                { key: 'star', icon: 'star' },
+                { key: 'delete', icon: 'trash', danger: true },
+            ],
+            more: { key: 'more', icon: 'more' },
+        },
+        chat: [
+            ['outgoing', 318, 128, 272, 160],
+            ['incoming', 6, 318, 220, 40],
+            ['incoming', 6, 378, 480, 84],
+            ['outgoing', 88, 492, 502, 172],
+            ['incoming', 6, 690, 250, 40],
+            ['outgoing', 390, 760, 200, 280],
+            ['incoming', 6, 1066, 300, 60],
+        ],
+    },
     blobs: [
         { x: 0, y: 330, w: 350, h: 150, r: 40, blur: 50 },
         { x: 175, y: 205, w: 385, h: 115, r: 30, blur: 44 },
@@ -55,8 +78,10 @@ const LOCALES = Object.freeze({
 
 const DEFAULT_REACTIONS = Object.freeze(['😈', '🥱', '⚡', '🔥', '😒', '😹', '🤭'])
 
+const DEFAULT_THEME = 'whatsapp'
+
 const DEFAULTS = Object.freeze({
-    theme: 'blue',
+    theme: 'whatsapp',
     locale: 'id',
     network: '4G',
     signal: 4,
@@ -66,6 +91,9 @@ const DEFAULTS = Object.freeze({
     format: 'png',
     quality: 92,
     scale: 1,
+    carrier: 'INDOSAT',
+    wifi: true,
+    batteryPercent: true,
 })
 
 const SOURCES = Object.freeze({
@@ -78,4 +106,4 @@ const SOURCES = Object.freeze({
     emoji: 'https://media.githubusercontent.com/media/Ditzzx-vibecoder/entahlah/main/emoji-apple.json',
 })
 
-module.exports = { LAYOUT, LOCALES, DEFAULT_REACTIONS, DEFAULTS, SOURCES }
+module.exports = { LAYOUT, LOCALES, DEFAULT_REACTIONS, DEFAULTS, DEFAULT_THEME, SOURCES }

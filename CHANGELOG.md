@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.4 — 2026-11-30
+
+### Dokumentasi
+- Thumbnail di awal README.
+- Bagian kredit diganti jadi **Kontributor**.
+
+
+### Ditambahkan
+- Tema bawaan baru **`whatsapp`** (dark) dan **`whatsapp-light`**, mirip menu WhatsApp iOS versi terbaru:
+  - background chat WhatsApp yang di-blur
+  - status bar klasik (sinyal + operator di kiri, jam di tengah, Wi-Fi + persen baterai di kanan)
+  - reaction bar gelap dengan border tipis, tetap ada tombol **+**
+  - bubble tanpa ekor
+  - menu dalam kartu, ikon outline di kanan, garis pemisah tiap baris, **Lainnya...** di kartu terpisah
+- Gaya menu `native` / `glass` yang bisa dipaksa lewat opsi `style` untuk tema apa pun.
+- Opsi `statusBarStyle`, `carrier`, `wifi`, dan `batteryPercent`.
+- Key tema baru: `style`, `statusBar.style`, `background.chat`, `pill.border`, `bubble.tail`, `menu.card`, `menu.cardBorder`, `menu.separator`.
+- Alias tema: `default`, `bawaan`, `wa`, `wa-dark`, `wa-light`, `wa-terang`.
+
+### Diubah
+- Tema default sekarang `whatsapp` (sebelumnya `blue`). Tema lain dan tema custom tetap pakai gaya `glass`.
+- Emoji di reaction bar gaya `native` diberi jarak supaya nggak ketimpa tombol **+**.
+
 ## 1.0.0 — 2026-11-30
 
 Rilis pertama sebagai package npm.

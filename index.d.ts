@@ -4,11 +4,14 @@ import type { Canvas } from '@napi-rs/canvas'
 
 export type ImageSource = Buffer | string
 export type ThemeMode = 'light' | 'dark'
-export type ThemeCategory = 'colors' | 'colors-dark' | 'dark' | 'earth' | 'custom'
+export type ThemeCategory = 'whatsapp' | 'colors' | 'colors-dark' | 'dark' | 'earth' | 'custom'
 export type OutputFormat = 'png' | 'jpg' | 'jpeg' | 'webp' | 'avif'
+export type MenuStyle = 'native' | 'glass'
+export type StatusBarStyle = 'classic' | 'notch'
 export type LocaleCode = 'id' | 'en' | 'ms' | 'jv' | 'su' | 'es' | 'pt' | 'ar' | 'ja'
 
 export type BuiltinThemeName =
+    | 'whatsapp' | 'whatsapp-light'
     | 'blue' | 'pink' | 'red' | 'orange' | 'yellow' | 'lime' | 'green' | 'mint' | 'teal' | 'cyan' | 'navy' | 'indigo'
     | 'purple' | 'lavender' | 'magenta' | 'peach' | 'brown' | 'gray' | 'white' | 'gold' | 'silver' | 'rosegold'
     | 'dark-blue' | 'dark-pink' | 'dark-red' | 'dark-orange' | 'dark-yellow' | 'dark-lime' | 'dark-green' | 'dark-mint'
@@ -26,6 +29,7 @@ export interface Theme {
     name: string
     label: string
     mode: ThemeMode
+    style: MenuStyle
     category: ThemeCategory | string
     background: {
         image: ImageSource | null
@@ -33,8 +37,18 @@ export interface Theme {
         blobs: string[]
         solid?: string
         dim?: number | string
+        chat?: {
+            header?: string
+            avatar?: string
+            accent?: string
+            incoming?: string
+            outgoing?: string
+            blur?: number
+            overlay?: string
+        } | null
     }
     statusBar: {
+        style: StatusBarStyle
         text: string
         inactive: string
         battery: {
@@ -48,8 +62,8 @@ export interface Theme {
             boltStroke: string
         }
     }
-    pill: { bg: string; underlay: string; shadow: string; plusBg: string; plusIcon: string }
-    bubble: { bg: string; text: string; time: string; shadow: string; mediaTimeBg: string; mediaTimeText: string }
+    pill: { bg: string; underlay: string | null; shadow: string; plusBg: string; plusIcon: string; border: string | null }
+    bubble: { bg: string; text: string; time: string; shadow: string; mediaTimeBg: string; mediaTimeText: string; tail: boolean }
     reply: { bg: string; bar: string; name: string; text: string }
     menu: {
         shadow: string
@@ -65,6 +79,9 @@ export interface Theme {
         icon: string
         danger: string
         divider: string
+        card: string
+        cardBorder: string | null
+        separator: string
     }
 }
 
@@ -74,6 +91,8 @@ export interface ThemeDefinition {
     name?: string
     label?: string
     mode?: ThemeMode
+    style?: MenuStyle
+    statusBarStyle?: StatusBarStyle
     category?: string
     background: string[]
     blobs?: string[]
@@ -82,6 +101,7 @@ export interface ThemeDefinition {
     highlight?: string
     surface?: string
     danger?: string
+    chat?: NonNullable<Theme['background']['chat']>
     overrides?: DeepPartial<Theme>
 }
 
@@ -125,6 +145,11 @@ export interface RenderOptions extends AssetOptions {
     signal?: 0 | 1 | 2 | 3 | 4
     battery?: number
     charging?: boolean
+    carrier?: string
+    wifi?: boolean
+    batteryPercent?: boolean
+    style?: MenuStyle
+    statusBarStyle?: StatusBarStyle
     reactions?: string[]
     locale?: LocaleCode | (string & {})
     labels?: Partial<MenuLabels>

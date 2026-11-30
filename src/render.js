@@ -180,6 +180,8 @@ async function makeBackground(theme, timeout) {
         ;(bg.blobs || []).slice(0, LAYOUT.blobs.length).forEach((color, i) => color && blurBlob(g, LAYOUT.blobs[i], color))
     }
 
+    if (bg.chat && !bg.image) drawFakeChat(g, bg.chat)
+
     if (bg.image) {
         const img = await loadInputImage(bg.image, timeout)
         const s = Math.max(W / img.width, H / img.height)
@@ -196,6 +198,107 @@ async function makeBackground(theme, timeout) {
         bgCache.set(key, c)
     }
     return c
+}
+
+function drawFakeChat(g, chat) {
+    const { W, H } = LAYOUT
+    const shapes = [
+        [chat.header, 0, 0, W, 132, 0],
+        [chat.avatar, 98, 58, 46, 46, 23],
+        [chat.avatar, 158, 70, 120, 18, 9],
+        [chat.accent, 476, 66, 34, 22, 11],
+        [chat.accent, 532, 66, 34, 22, 11],
+        ...LAYOUT.native.chat.map(([type, x, y, w, h]) => [chat[type], x, y, w, h, 20]),
+        [chat.header, 0, H - 92, W, 92, 0],
+        [chat.avatar, 70, H - 70, 400, 40, 20],
+    ]
+    g.save()
+    g.filter = `blur(${chat.blur == null ? 16 : chat.blur}px)`
+    for (const [color, x, y, w, h, r] of shapes) {
+        if (!color) continue
+        g.fillStyle = color
+        roundRect(g, x, y, w, h, r)
+        g.fill()
+    }
+    g.restore()
+    if (chat.overlay) {
+        g.fillStyle = chat.overlay
+        g.fillRect(0, 0, W, H)
+    }
+}
+
+function drawWifiClassic(ctx, cx, cy, color) {
+    const a0 = Math.PI * 1.25, a1 = Math.PI * 1.75
+    ctx.save()
+    ctx.fillStyle = color
+    ctx.strokeStyle = color
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.arc(cx, cy, 4.6, a0, a1)
+    ctx.closePath()
+    ctx.fill()
+    ctx.lineWidth = 2.6
+    ctx.lineCap = 'butt'
+    for (const r of [8.4, 12.8]) {
+        ctx.beginPath()
+        ctx.arc(cx, cy, r, a0 + 0.04, a1 - 0.04)
+        ctx.stroke()
+    }
+    ctx.restore()
+}
+
+function drawStatusBarClassic(P, opt) {
+    const { ctx, theme: t } = P
+    const sb = t.statusBar
+    const cy = 31
+    const bars = Math.max(0, Math.min(4, Math.round(Number(opt.signal) || 0)))
+    const lvl = Math.max(0, Math.min(100, Math.round(Number(opt.battery) || 0)))
+    const net = String(opt.network || '')
+    const isWifi = net.toLowerCase() === 'wifi'
+
+    ctx.save()
+    ;[5, 7.5, 10, 12.5].forEach((h, i) => {
+        ctx.fillStyle = i < bars ? sb.text : sb.inactive
+        roundRect(ctx, 18 + i * 6.2, cy + 6 - h, 4.4, h, 1.2)
+        ctx.fill()
+    })
+
+    ctx.fillStyle = sb.text
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'left'
+    const carrier = [opt.carrier, isWifi ? '' : net].filter(Boolean).join(' ')
+    if (carrier) P.text(carrier.toUpperCase(), 50, cy + 1, 15.5, 'bold')
+
+    ctx.textAlign = 'center'
+    P.text(String(opt.time), LAYOUT.W / 2, cy, 18.5, 'bold')
+
+    const bx = 541, bw = 31, bh = 15, by = cy - bh / 2
+    const c = sb.battery
+    ctx.strokeStyle = c.border
+    ctx.lineWidth = 1.3
+    roundRect(ctx, bx, by, bw, bh, 4)
+    ctx.stroke()
+    const fw = (bw - 4) * lvl / 100
+    if (fw > 0.5) {
+        ctx.fillStyle = opt.charging ? c.charging : lvl <= 20 ? c.low : c.fill
+        roundRect(ctx, bx + 2, by + 2, fw, bh - 4, 2.4)
+        ctx.fill()
+    }
+    ctx.fillStyle = c.cap
+    roundRect(ctx, bx + bw + 1.5, cy - 3, 2, 6, 1)
+    ctx.fill()
+
+    let right = bx - 8
+    if (opt.batteryPercent !== false) {
+        ctx.fillStyle = sb.text
+        ctx.textAlign = 'right'
+        const pct = `${lvl}%`
+        P.text(pct, right, cy + 1, 15.5, 'bold')
+        ctx.font = P.font(15.5, 'bold')
+        right -= ctx.measureText(pct).width + 10
+    }
+    if (isWifi || opt.wifi) drawWifiClassic(ctx, right - 9, cy + 6, sb.text)
+    ctx.restore()
 }
 
 function drawWifi(ctx, cx, cy, color) {
@@ -253,6 +356,7 @@ function drawBattery(ctx, opt, t) {
 
 function drawStatusBar(P, opt) {
     const { ctx, theme: t } = P
+    if ((opt.statusBarStyle || t.statusBar.style) === 'classic') return drawStatusBarClassic(P, opt)
     const s = LAYOUT.status
     const bars = Math.max(0, Math.min(4, Math.round(Number(opt.signal) || 0)))
     ctx.save()
@@ -283,8 +387,8 @@ async function drawEmojiBar(P, opt) {
     ctx.shadowColor = t.pill.shadow
     ctx.shadowBlur = 16
     ctx.shadowOffsetY = 4
-    ctx.fillStyle = t.pill.underlay
-    roundRect(ctx, p.x, p.y + 2.5, p.w, p.h, p.r)
+    ctx.fillStyle = t.pill.underlay || t.pill.bg
+    roundRect(ctx, p.x, p.y + (t.pill.underlay ? 2.5 : 0), p.w, p.h, p.r)
     ctx.fill()
     ctx.restore()
 
@@ -292,10 +396,20 @@ async function drawEmojiBar(P, opt) {
     ctx.fillStyle = t.pill.bg
     roundRect(ctx, p.x, p.y, p.w, p.h, p.r)
     ctx.fill()
+    if (t.pill.border) {
+        ctx.strokeStyle = t.pill.border
+        ctx.lineWidth = 1
+        roundRect(ctx, p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1, p.r)
+        ctx.stroke()
+    }
     ctx.restore()
 
+    const native = opt.resolvedStyle === 'native'
     const list = (opt.reactions || []).slice(0, p.xs.length)
-    for (let i = 0; i < list.length; i++) await P.emoji(list[i], p.xs[i], p.cy, p.size)
+    for (let i = 0; i < list.length; i++) {
+        if (native) await P.emoji(list[i], 53 + i * 55.5, p.cy, 40)
+        else await P.emoji(list[i], p.xs[i], p.cy, p.size)
+    }
 
     const { cx, cy, r } = p.plus
     ctx.save()
@@ -397,15 +511,17 @@ async function drawBubble(P, L, by) {
     ctx.fill()
     ctx.restore()
 
-    ctx.save()
-    ctx.fillStyle = t.bubble.bg
-    ctx.beginPath()
-    ctx.moveTo(b.x + 12, by + L.h - 20)
-    ctx.quadraticCurveTo(b.x - 2, by + L.h - 4, b.x - 8, by + L.h)
-    ctx.quadraticCurveTo(b.x + 6, by + L.h, b.x + 22, by + L.h - 2)
-    ctx.closePath()
-    ctx.fill()
-    ctx.restore()
+    if (t.bubble.tail !== false) {
+        ctx.save()
+        ctx.fillStyle = t.bubble.bg
+        ctx.beginPath()
+        ctx.moveTo(b.x + 12, by + L.h - 20)
+        ctx.quadraticCurveTo(b.x - 2, by + L.h - 4, b.x - 8, by + L.h)
+        ctx.quadraticCurveTo(b.x + 6, by + L.h, b.x + 22, by + L.h - 2)
+        ctx.closePath()
+        ctx.fill()
+        ctx.restore()
+    }
 
     if (L.img) {
         const { img, iw, ih } = L
@@ -566,6 +682,75 @@ function drawMenu(P, bg, labels) {
     }
 }
 
+function drawNativeCard(P, bg, x, y, w, h, r) {
+    const { ctx, theme: t } = P
+    const c = t.menu
+    ctx.save()
+    ctx.shadowColor = c.shadow
+    ctx.shadowBlur = 30
+    ctx.shadowOffsetY = 8
+    ctx.fillStyle = c.card
+    roundRect(ctx, x, y, w, h, r)
+    ctx.fill()
+    ctx.restore()
+    ctx.save()
+    roundRect(ctx, x, y, w, h, r)
+    ctx.clip()
+    ctx.filter = 'blur(18px)'
+    ctx.drawImage(bg, 0, 0)
+    ctx.filter = 'none'
+    ctx.fillStyle = c.card
+    ctx.fillRect(x, y, w, h)
+    ctx.restore()
+    if (c.cardBorder) {
+        ctx.save()
+        ctx.strokeStyle = c.cardBorder
+        ctx.lineWidth = 1
+        roundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r)
+        ctx.stroke()
+        ctx.restore()
+    }
+}
+
+function drawNativeMenu(P, bg, labels, top) {
+    const { ctx, theme: t } = P
+    const n = LAYOUT.native.menu
+    const rows = n.rows
+    const mainH = rows.length * n.rowH
+    const y0 = top
+
+    drawNativeCard(P, bg, n.x, y0, n.w, mainH, n.r)
+    const moreY = y0 + mainH + n.gap
+    drawNativeCard(P, bg, n.x, moreY, n.w, n.rowH, n.r)
+
+    const items = rows.map((row, i) => ({ ...row, cy: y0 + i * n.rowH + n.rowH / 2 }))
+    items.push({ ...n.more, cy: moreY + n.rowH / 2 })
+
+    ctx.save()
+    ctx.strokeStyle = t.menu.separator
+    ctx.lineWidth = 1
+    for (let i = 1; i < rows.length; i++) {
+        const ly = Math.round(y0 + i * n.rowH) + 0.5
+        ctx.beginPath()
+        ctx.moveTo(n.x, ly)
+        ctx.lineTo(n.x + n.w, ly)
+        ctx.stroke()
+    }
+    ctx.restore()
+
+    for (const it of items) {
+        const color = it.danger ? t.menu.danger : t.menu.text
+        ctx.save()
+        ctx.fillStyle = color
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'middle'
+        const label = P.fit(String(labels[it.key] ?? ''), n.iconCx - n.labelX - 30, n.fontSize, n.weight)
+        P.text(label, n.labelX, it.cy + 1, n.fontSize, n.weight)
+        ctx.restore()
+        drawIcon(ctx, it.icon, n.iconCx, it.cy, it.danger ? t.menu.danger : t.menu.icon, 'native')
+    }
+}
+
 async function paint(opt) {
     const { theme, families, emojiMap, labels, image, scale, timeout } = opt
     const { W, H } = LAYOUT
@@ -576,6 +761,8 @@ async function paint(opt) {
     ctx.scale(scale, scale)
     const P = new Painter(ctx, { families, emojiMap, theme })
 
+    const style = opt.style || theme.style || 'glass'
+    opt.resolvedStyle = style
     ctx.drawImage(bg, 0, 0)
     if (opt.statusBar !== false) drawStatusBar(P, opt)
 
@@ -590,7 +777,10 @@ async function paint(opt) {
         ctx.restore()
     }
     await drawBubble(P, L, by)
-    if (opt.menu !== false) drawMenu(P, bg, labels)
+    if (opt.menu !== false) {
+        if (style === 'native') drawNativeMenu(P, bg, labels, LAYOUT.bubble.anchor + LAYOUT.native.menu.top)
+        else drawMenu(P, bg, labels)
+    }
     return canvas
 }
 
