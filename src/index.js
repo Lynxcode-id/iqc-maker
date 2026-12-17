@@ -9,6 +9,25 @@ const pkg = require('../package.json')
 
 const FORMATS = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp', avif: 'avif' }
 
+const ME = ['me', 'self', 'kita', 'saya', 'right', 'kanan', 'out', 'outgoing']
+const MODES = { plain: 1, round: 1, pointed: 2, sharp: 2, runcing: 2, avatar: 3, pp: 3 }
+
+function resolveSide(v) {
+    return ME.includes(String(v || '').toLowerCase()) ? 'right' : 'left'
+}
+
+function resolveMode(v) {
+    const n = Number(v)
+    if (n === 1 || n === 2 || n === 3) return n
+    return MODES[String(v || '').toLowerCase()] || 1
+}
+
+function resolveTicks(v) {
+    if (v === false || v === null || v === 'none' || v === 'off') return false
+    const s = String(v || 'read').toLowerCase()
+    return s === 'sent' || s === 'delivered' ? s : 'read'
+}
+
 function currentTime(timeZone) {
     try {
         return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }).replace(':', '.')
@@ -29,7 +48,7 @@ class IQC {
 
     _assetOpts(o) {
         const logger = o.logger === false ? null : typeof o.logger === 'function' ? o.logger : msg => process.emitWarning(msg, 'IQCMakerWarning')
-        return { cacheDir: o.cacheDir, fonts: o.fonts, emoji: o.emoji, offline: o.offline, timeout: o.timeout, logger }
+        return { cacheDir: o.cacheDir, fonts: o.fonts, emoji: o.emoji, offline: o.offline, timeout: o.timeout, logger, android: o.androidEmoji }
     }
 
     async preload(options = {}) {
@@ -68,6 +87,14 @@ class IQC {
             }
         }
 
+        const bubbleMode = resolveMode(o.bubbleMode)
+        const side = resolveSide(o.from)
+        let avatarImage = null
+        if (bubbleMode === 3 && side === 'left' && o.avatar) {
+            try { avatarImage = await loadInputImage(o.avatar, o.timeout) }
+            catch (e) { if (a.logger) a.logger(`avatar gagal dimuat: ${e.message}`) }
+        }
+
         const locale = LOCALES[String(o.locale).toLowerCase()] || LOCALES.id
         const labels = { ...locale, ...(o.labels || {}) }
         const reactions = Array.isArray(o.reactions) && o.reactions.length ? o.reactions : DEFAULT_REACTIONS
@@ -85,6 +112,14 @@ class IQC {
             carrier: o.carrier,
             wifi: o.wifi,
             batteryPercent: o.batteryPercent,
+            side,
+            bubbleMode,
+            name: o.name,
+            avatarImage,
+            nameColor: o.nameColor,
+            avatarColor: o.avatarColor,
+            ticks: resolveTicks(o.ticks),
+            emojiOpts: { android: o.androidEmoji === false ? false : o.androidEmoji, cacheDir: o.cacheDir, offline: o.offline, timeout: o.timeout, logger: a.logger },
             style: o.style,
             statusBarStyle: o.statusBarStyle,
             reactions,

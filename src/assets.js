@@ -13,6 +13,7 @@ const registered = new Set()
 const fontJobs = new Map()
 const emojiJobs = new Map()
 let emojiImages = new WeakMap()
+const androidMissing = new Map()
 
 const defaultCacheDir = () => process.env.IQC_MAKER_CACHE || join(os.homedir() || os.tmpdir(), '.cache', 'iqc-maker')
 const rawUrl = u => u.replace(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/')
@@ -139,7 +140,57 @@ function ensureEmoji(opts) {
 
 const toCodepoints = e => [...e].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).join('-')
 
-async function getEmojiImage(map, emoji) {
+const androidSources = (stripped, full) => {
+    const out = []
+    for (const codes of [stripped, full]) {
+        const u = codes.join('_')
+        const d = codes.join('-')
+        out.push(
+            `https://fonts.gstatic.com/s/e/notoemoji/latest/${u}/512.png`,
+            `https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/512/emoji_u${u}.png`,
+            `https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/png/512/emoji_u${u}.png`,
+            `https://cdn.jsdelivr.net/npm/emoji-datasource-google@15.1.2/img/google/64/${d}.png`
+        )
+    }
+    return [...new Set(out)]
+}
+
+async function getAndroidEmojiImage(emoji, o) {
+    const missedAt = androidMissing.get(emoji)
+    if (missedAt && Date.now() - missedAt < 10 * 60 * 1000) return null
+
+    const full = [...emoji].map(c => c.codePointAt(0).toString(16))
+    const stripped = full.filter(c => c !== 'fe0f')
+    const dir = typeof o.android === 'string'
+        ? (isAbsolute(o.android) ? o.android : join(process.cwd(), o.android))
+        : join(o.cacheDir || defaultCacheDir(), 'emoji-android')
+    const local = join(dir, `${stripped.join('-')}.png`)
+
+    try {
+        if (existsSync(local)) return await loadImage(await fs.readFile(local))
+    } catch {}
+    if (o.offline || typeof o.android === 'string') return null
+
+    let lastError = ''
+    for (const url of androidSources(stripped, full)) {
+        try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(Math.min(o.timeout || 8000, 8000)) })
+            if (!res.ok) { lastError = String(res.status); continue }
+            const buf = Buffer.from(await res.arrayBuffer())
+            if (buf.length < 100) continue
+            const img = await loadImage(buf)
+            await fs.mkdir(dir, { recursive: true }).then(() => fs.writeFile(local, buf)).catch(() => {})
+            return img
+        } catch (e) {
+            lastError = (e && e.cause && e.cause.code) || (e && e.message) || String(e)
+        }
+    }
+    if (o.logger) o.logger(`emoji android gagal: ${emoji} ${stripped.join('-')} ${lastError}`)
+    androidMissing.set(emoji, Date.now())
+    return null
+}
+
+async function getEmojiImage(map, emoji, o = {}) {
     let store = emojiImages.get(map)
     if (!store) { store = new Map(); emojiImages.set(map, store) }
     if (store.has(emoji)) return store.get(emoji)
@@ -150,7 +201,8 @@ async function getEmojiImage(map, emoji) {
     if (key) {
         try { img = await loadImage(Buffer.from(map[key], 'base64')) } catch { img = null }
     }
-    store.set(emoji, img)
+    if (!img && o.android !== false) img = await getAndroidEmojiImage(emoji, o)
+    if (img || o.android === false) store.set(emoji, img)
     return img
 }
 
@@ -172,6 +224,7 @@ async function clearCache(cacheDir = defaultCacheDir()) {
     fontJobs.clear()
     emojiJobs.clear()
     emojiImages = new WeakMap()
+    androidMissing.clear()
 }
 
 module.exports = {

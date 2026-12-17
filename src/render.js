@@ -4,16 +4,28 @@ const { createCanvas } = require('@napi-rs/canvas')
 const { LAYOUT } = require('./constants')
 const { drawIcon } = require('./icons')
 const { getEmojiImage, loadInputImage } = require('./assets')
-const { alpha } = require('./utils')
+const { alpha, hashString } = require('./utils')
+const { GlobalFonts } = require('@napi-rs/canvas')
 
 const SYSTEM_FALLBACK = '-apple-system, "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif'
 const FAKE_WEIGHT = { regular: 0, semibold: 0.034, bold: 0.05 }
 const SEGMENTER = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 const EMOJI_TEST = /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|⃣/u
 const bgCache = new Map()
+const NAME_COLORS = ['#e8a33d', '#3dbb7a', '#4aa8e8', '#d96ba0', '#9b7be8', '#e8714a', '#2bb8b0', '#c9b23a']
+let emojiFontName
+const findEmojiFont = () => {
+    if (emojiFontName !== undefined) return emojiFontName
+    try {
+        const f = (GlobalFonts.families || []).find(x => /emoji/i.test(x.family))
+        emojiFontName = f ? f.family : null
+    } catch { emojiFontName = null }
+    return emojiFontName
+}
 
 class Painter {
-    constructor(ctx, { families, emojiMap, theme }) {
+    constructor(ctx, { families, emojiMap, theme, emojiOpts }) {
+        this.emojiOpts = emojiOpts || {}
         this.ctx = ctx
         this.families = families
         this.emojiMap = emojiMap
@@ -61,13 +73,15 @@ class Painter {
     }
 
     async emoji(ch, cx, cy, size) {
-        const img = await getEmojiImage(this.emojiMap, ch)
+        const img = await getEmojiImage(this.emojiMap, ch, this.emojiOpts)
         const ctx = this.ctx
         if (img) return ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size)
+        const fam = findEmojiFont()
+        if (!fam) return
         ctx.save()
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.font = `${size * 0.85}px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif`
+        ctx.font = `${size * 0.85}px "${fam}"`
         ctx.fillText(ch, cx, cy)
         ctx.restore()
     }
@@ -140,6 +154,20 @@ function rrPath(ctx, x, y, w, h, r) {
     ctx.arcTo(x + w, y + h, x, y + h, r)
     ctx.arcTo(x, y + h, x, y, r)
     ctx.arcTo(x, y, x + w, y, r)
+    ctx.closePath()
+}
+
+function rrPathCorners(ctx, x, y, w, h, c) {
+    const [tl, tr, br, bl] = c.map(v => Math.max(0, Math.min(v, w / 2, h / 2)))
+    ctx.moveTo(x + tl, y)
+    ctx.lineTo(x + w - tr, y)
+    ctx.arcTo(x + w, y, x + w, y + tr, tr)
+    ctx.lineTo(x + w, y + h - br)
+    ctx.arcTo(x + w, y + h, x + w - br, y + h, br)
+    ctx.lineTo(x + bl, y + h)
+    ctx.arcTo(x, y + h, x, y + h - bl, bl)
+    ctx.lineTo(x, y + tl)
+    ctx.arcTo(x, y, x + tl, y, tl)
     ctx.closePath()
 }
 
@@ -444,18 +472,28 @@ async function drawEmojiBar(P, opt) {
 
 function layoutBubble(P, img, opt) {
     const b = LAYOUT.bubble, R = b.reply
+    const out = opt.side === 'right'
+    const mode = opt.bubbleMode
+    const showAvatar = mode === 3 && !out
+    const nameText = mode === 3 && !out ? String(opt.name || '').trim() : ''
+    const tickSpace = out && opt.ticks ? b.tickW + b.tickGap : 0
     const ts = String(opt.bubbleTime || opt.time)
     const text = String(opt.text || '').trim()
     P.ctx.font = P.font(b.tsSize)
-    const tsW = P.ctx.measureText(ts).width
+    const tsW = P.ctx.measureText(ts).width + tickSpace
     const lw = l => P.measure(l, b.fontSize)
+    const side = showAvatar ? b.avatar.size + b.avatar.gap : 0
     const iw = img ? Math.min(Math.max(img.width, b.imgMinW), b.imgMaxW) : 0
-    const maxW = img ? iw + 8 : b.maxW
+    const maxW = img ? iw + 8 : b.maxW - side
     const inner = maxW - b.padL - b.padR
 
     const reply = !img && opt.reply && (opt.reply.name || opt.reply.text)
         ? { name: String(opt.reply.name || '').trim(), text: String(opt.reply.text || '').replace(/\s+/g, ' ').trim() }
         : null
+
+    const nameShown = nameText ? P.fit(nameText, inner, b.nameSize, 'semibold') : ''
+    const nameW = nameShown ? P.measure(nameShown, b.nameSize, 'semibold') : 0
+    const nameH = nameShown && !img ? b.nameH : 0
 
     let repW = 0
     if (reply) {
@@ -467,14 +505,14 @@ function layoutBubble(P, img, opt) {
 
     const reserve = img
         ? b.imgMinH + 8
-        : reply ? R.m + R.padT + (reply.name ? R.nameH : 0) + R.maxLines * R.lineH + R.padB + R.gap : 0
+        : nameH + (reply ? R.m + R.padT + (reply.name ? R.nameH : 0) + R.maxLines * R.lineH + R.padB + R.gap : 0)
     const maxLines = Math.max(1, Math.floor((b.maxH - reserve - b.padT - b.padB - b.tsRow) / b.lineH))
     const lines = text ? P.clamp(P.wrap(text, inner, b.fontSize), maxLines, inner, b.fontSize) : []
 
     const textW = lines.length ? Math.max(...lines.map(lw)) : 0
     const lastW = lines.length ? lw(lines[lines.length - 1]) : 0
     const need = lastW + b.tsGap + tsW <= inner ? Math.max(textW, lastW + b.tsGap + tsW) : Math.max(textW, tsW)
-    const w = img ? maxW : Math.min(maxW, Math.max(Math.ceil(need) + b.padL + b.padR, Math.ceil(repW), b.minW))
+    const w = img ? maxW : Math.min(maxW, Math.max(Math.ceil(Math.max(need, nameW)) + b.padL + b.padR, Math.ceil(repW), b.minW))
     const inline = lines.length > 0 && lastW + b.tsGap + tsW <= w - b.padL - b.padR
 
     let rep = null
@@ -489,82 +527,182 @@ function layoutBubble(P, img, opt) {
         ? b.padT + lines.length * b.lineH + (inline ? 0 : b.tsRow) + b.padB
         : img ? 0 : b.padT + b.tsRow + b.padB
 
-    let ih = 0, head = 0
+    let ih = 0, head = 0, repTop = R.m
     if (img) {
         ih = Math.max(60, Math.min(Math.round(iw * img.height / img.width), b.maxH - textH - 8))
         head = 4 + ih
-    } else if (rep) head = R.m + rep.h + R.gap
+    } else if (rep) {
+        repTop = nameH ? b.padT + nameH - 2 : R.m
+        head = repTop + rep.h + R.gap
+    } else head = nameH
 
-    return { img, iw, ih, lines, w, h: head + (textH || 4), head, rep, ts, tsW, inline }
+    const x = out ? LAYOUT.W - LAYOUT.margin - w : LAYOUT.margin + side
+    return { img, iw, ih, lines, w, h: head + (textH || 4), head, rep, repTop, ts, tsW, inline, out, mode, showAvatar, nameShown, nameH, tickSpace, x }
+}
+
+function drawTicks(ctx, right, base, level, color) {
+    const w = 10.8, h = 8, gap = 5.6
+    const total = level === 'sent' ? w : w + gap
+    const x0 = right - total
+    const y0 = base - h - 1.5
+    ctx.save()
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1.8
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    const check = ox => {
+        ctx.beginPath()
+        ctx.moveTo(ox + 0.8, y0 + 4.4)
+        ctx.lineTo(ox + 3.8, y0 + h - 0.6)
+        ctx.lineTo(ox + w - 0.8, y0 + 0.8)
+        ctx.stroke()
+    }
+    if (level === 'sent') check(x0)
+    else { check(x0); check(x0 + gap) }
+    ctx.restore()
+}
+
+function drawStamp(P, L, right, base, color, tickColor) {
+    const { ctx, theme: t } = P
+    const b = LAYOUT.bubble
+    ctx.save()
+    ctx.fillStyle = color
+    ctx.textAlign = 'right'
+    ctx.textBaseline = 'alphabetic'
+    P.text(L.ts, right - L.tickSpace, base, b.tsSize)
+    ctx.restore()
+    if (L.tickSpace) {
+        const level = P.ticks
+        const col = level === 'read' ? (t.bubble.tickRead || '#53bdeb') : (tickColor || t.bubble.tick || color)
+        drawTicks(ctx, right, base, level === 'sent' ? 'sent' : 'double', col)
+    }
+}
+
+function drawAvatar(P, L, by) {
+    const { ctx } = P
+    const a = LAYOUT.bubble.avatar
+    const s = a.size
+    const x = LAYOUT.margin, y = by + L.h - s
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2)
+    ctx.clip()
+    if (P.avatarImg) {
+        const im = P.avatarImg
+        const sc = Math.max(s / im.width, s / im.height)
+        const sw = s / sc, sh = s / sc
+        ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, s, s)
+    } else if (P.avatarName) {
+        ctx.fillStyle = P.avatarColor
+        ctx.fillRect(x, y, s, s)
+        ctx.fillStyle = '#ffffff'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        const initial = [...P.avatarName][0].toUpperCase()
+        P.text(initial, x + s / 2, y + s / 2 + 1, s * 0.5, 'semibold')
+    } else {
+        ctx.fillStyle = '#8a9aa4'
+        ctx.fillRect(x, y, s, s)
+        ctx.fillStyle = '#d6dde1'
+        ctx.beginPath()
+        ctx.arc(x + s / 2, y + s * 0.38, s * 0.19, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.beginPath()
+        ctx.ellipse(x + s / 2, y + s * 0.95, s * 0.34, s * 0.34, 0, Math.PI, Math.PI * 2)
+        ctx.fill()
+    }
+    ctx.restore()
 }
 
 async function drawBubble(P, L, by) {
     const { ctx, theme: t } = P
     const b = LAYOUT.bubble, R = b.reply
+    const out = L.out
+    const bx = L.x
+    const bg = (out && t.bubble.outBg) || t.bubble.bg
+    const textColor = (out && t.bubble.outText) || t.bubble.text
+    const timeColor = (out && t.bubble.outTime) || t.bubble.time
+    const rep = t.reply
+    const pointed = L.mode !== 1
+
+    const shape = () => {
+        if (pointed) {
+            const r = b.r, sh = b.sharp
+            rrPathCorners(ctx, bx, by, L.w, L.h, out ? [r, r, sh, r] : [r, r, r, sh])
+        } else rrPath(ctx, bx, by, L.w, L.h, b.r)
+    }
 
     ctx.save()
     ctx.shadowColor = t.bubble.shadow
     ctx.shadowBlur = 8
     ctx.shadowOffsetY = 2
-    ctx.fillStyle = t.bubble.bg
-    roundRect(ctx, b.x, by, L.w, L.h, b.r)
+    ctx.fillStyle = bg
+    ctx.beginPath()
+    shape()
     ctx.fill()
     ctx.restore()
 
-    if (t.bubble.tail !== false) {
+    if (!pointed && t.bubble.tail !== false) {
+        const mx = v => (out ? bx + L.w - (v - bx) : v)
         ctx.save()
-        ctx.fillStyle = t.bubble.bg
+        ctx.fillStyle = bg
         ctx.beginPath()
-        ctx.moveTo(b.x + 12, by + L.h - 20)
-        ctx.quadraticCurveTo(b.x - 2, by + L.h - 4, b.x - 8, by + L.h)
-        ctx.quadraticCurveTo(b.x + 6, by + L.h, b.x + 22, by + L.h - 2)
+        ctx.moveTo(mx(bx + 12), by + L.h - 20)
+        ctx.quadraticCurveTo(mx(bx - 2), by + L.h - 4, mx(bx - 8), by + L.h)
+        ctx.quadraticCurveTo(mx(bx + 6), by + L.h, mx(bx + 22), by + L.h - 2)
         ctx.closePath()
         ctx.fill()
         ctx.restore()
     }
+
+    if (L.showAvatar) drawAvatar(P, L, by)
 
     if (L.img) {
         const { img, iw, ih } = L
         const sc = Math.max(iw / img.width, ih / img.height)
         const sw = iw / sc, sh = ih / sc
         ctx.save()
-        roundRect(ctx, b.x + 4, by + 4, iw, ih, 16)
+        roundRect(ctx, bx + 4, by + 4, iw, ih, 16)
         ctx.clip()
-        ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, b.x + 4, by + 4, iw, ih)
+        ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, bx + 4, by + 4, iw, ih)
         ctx.restore()
         if (!L.lines.length) {
             const pw = L.tsW + 18, ph = 24
-            const px = b.x + 4 + iw - 8 - pw, py = by + 4 + ih - 8 - ph
+            const px = bx + 4 + iw - 8 - pw, py = by + 4 + ih - 8 - ph
             ctx.save()
             ctx.fillStyle = t.bubble.mediaTimeBg
             roundRect(ctx, px, py, pw, ph, 12)
             ctx.fill()
-            ctx.fillStyle = t.bubble.mediaTimeText
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'middle'
-            P.text(L.ts, px + pw / 2, py + ph / 2 + 1, b.tsSize)
             ctx.restore()
+            drawStamp(P, L, px + pw - 9, py + ph / 2 + b.tsSize * 0.35 + 1, t.bubble.mediaTimeText, t.bubble.mediaTimeText)
             return
         }
     }
 
+    if (L.nameShown && L.nameH) {
+        ctx.save()
+        ctx.fillStyle = P.nameColor
+        await P.richText(L.nameShown, bx + b.padL, by + b.padT + b.nameH / 2, b.nameSize, 'semibold')
+        ctx.restore()
+    }
+
     if (L.rep) {
-        const rx = b.x + R.m, ry = by + R.m, rw = L.w - R.m * 2
-        const bar = L.rep.color || t.reply.bar
+        const rx = bx + R.m, ry = by + L.repTop, rw = L.w - R.m * 2
+        const bar = L.rep.color || (out && rep.outBar) || rep.bar
         ctx.save()
         roundRect(ctx, rx, ry, rw, L.rep.h, R.r)
         ctx.clip()
-        ctx.fillStyle = t.reply.bg
+        ctx.fillStyle = (out && rep.outBg) || rep.bg
         ctx.fillRect(rx, ry, rw, L.rep.h)
         ctx.fillStyle = bar
         ctx.fillRect(rx, ry, R.barW, L.rep.h)
         let cy = ry + R.padT
         if (L.rep.name) {
-            ctx.fillStyle = L.rep.color || t.reply.name
+            ctx.fillStyle = L.rep.color || (out && rep.outName) || rep.name
             await P.richText(L.rep.name, rx + R.padL, cy + R.nameH / 2, R.nameSize, 'semibold')
             cy += R.nameH
         }
-        ctx.fillStyle = t.reply.text
+        ctx.fillStyle = (out && rep.outText) || rep.text
         for (const l of L.rep.lines) {
             await P.richText(l, rx + R.padL, cy + R.lineH / 2, R.textSize)
             cy += R.lineH
@@ -575,31 +713,27 @@ async function drawBubble(P, L, by) {
     const top = by + L.head + b.padT
     let lastBase = top
     ctx.save()
-    ctx.fillStyle = t.bubble.text
+    ctx.fillStyle = textColor
     for (let i = 0; i < L.lines.length; i++) {
         const cy = top + b.lineH / 2 + i * b.lineH
-        await P.richText(L.lines[i], b.x + b.padL, cy, b.fontSize)
+        await P.richText(L.lines[i], bx + b.padL, cy, b.fontSize)
         lastBase = cy + b.fontSize * b.base
     }
     ctx.restore()
 
     const tsBase = L.inline ? lastBase + b.tsLift : top + L.lines.length * b.lineH + b.tsRow
-    ctx.save()
-    ctx.fillStyle = t.bubble.time
-    ctx.textAlign = 'right'
-    ctx.textBaseline = 'alphabetic'
-    P.text(L.ts, b.x + L.w - b.padR, tsBase, b.tsSize)
-    ctx.restore()
+    drawStamp(P, L, bx + L.w - b.padR, tsBase, timeColor)
 }
 
 function drawGlassPanel(P, bg) {
     const { ctx, theme: t } = P
     const m = LAYOUT.menu, c = t.menu
     const rr = () => roundRect(ctx, m.x, m.y, m.w, m.h, m.r)
+    const dx = P.dx || 0
 
     ctx.save()
     ctx.beginPath()
-    ctx.rect(0, 0, LAYOUT.W, LAYOUT.H)
+    ctx.rect(-LAYOUT.W, 0, LAYOUT.W * 3, LAYOUT.H)
     rrPath(ctx, m.x, m.y, m.w, m.h, m.r)
     ctx.clip('evenodd')
     ctx.shadowColor = c.shadow
@@ -613,7 +747,7 @@ function drawGlassPanel(P, bg) {
     ctx.save()
     rr()
     ctx.clip()
-    ctx.drawImage(bg, 0, 0)
+    ctx.drawImage(bg, -dx, 0)
     ctx.fillStyle = c.overlay
     ctx.fillRect(m.x, m.y, m.w, m.h)
     const tint = ctx.createLinearGradient(0, m.y, 0, m.y + m.h)
@@ -712,16 +846,18 @@ function drawNativeCard(P, bg, x, y, w, h, r) {
     }
 }
 
-function drawNativeMenu(P, bg, labels, top) {
+function drawNativeMenu(P, bg, labels, top, x) {
     const { ctx, theme: t } = P
     const n = LAYOUT.native.menu
+    const labelX = x + n.labelPad
+    const iconCx = x + n.w - n.iconPad
     const rows = n.rows
     const mainH = rows.length * n.rowH
     const y0 = top
 
-    drawNativeCard(P, bg, n.x, y0, n.w, mainH, n.r)
+    drawNativeCard(P, bg, x, y0, n.w, mainH, n.r)
     const moreY = y0 + mainH + n.gap
-    drawNativeCard(P, bg, n.x, moreY, n.w, n.rowH, n.r)
+    drawNativeCard(P, bg, x, moreY, n.w, n.rowH, n.r)
 
     const items = rows.map((row, i) => ({ ...row, cy: y0 + i * n.rowH + n.rowH / 2 }))
     items.push({ ...n.more, cy: moreY + n.rowH / 2 })
@@ -732,8 +868,8 @@ function drawNativeMenu(P, bg, labels, top) {
     for (let i = 1; i < rows.length; i++) {
         const ly = Math.round(y0 + i * n.rowH) + 0.5
         ctx.beginPath()
-        ctx.moveTo(n.x, ly)
-        ctx.lineTo(n.x + n.w, ly)
+        ctx.moveTo(x, ly)
+        ctx.lineTo(x + n.w, ly)
         ctx.stroke()
     }
     ctx.restore()
@@ -744,22 +880,28 @@ function drawNativeMenu(P, bg, labels, top) {
         ctx.fillStyle = color
         ctx.textAlign = 'left'
         ctx.textBaseline = 'middle'
-        const label = P.fit(String(labels[it.key] ?? ''), n.iconCx - n.labelX - 30, n.fontSize, n.weight)
-        P.text(label, n.labelX, it.cy + 1, n.fontSize, n.weight)
+        const label = P.fit(String(labels[it.key] ?? ''), iconCx - labelX - 30, n.fontSize, n.weight)
+        P.text(label, labelX, it.cy + 1, n.fontSize, n.weight)
         ctx.restore()
-        drawIcon(ctx, it.icon, n.iconCx, it.cy, it.danger ? t.menu.danger : t.menu.icon, 'native')
+        drawIcon(ctx, it.icon, iconCx, it.cy, it.danger ? t.menu.danger : t.menu.icon, 'native')
     }
 }
 
 async function paint(opt) {
     const { theme, families, emojiMap, labels, image, scale, timeout } = opt
-    const { W, H } = LAYOUT
+    const { W, H, margin } = LAYOUT
     const bg = await makeBackground(theme, timeout)
 
     const canvas = createCanvas(Math.round(W * scale), Math.round(H * scale))
     const ctx = canvas.getContext('2d')
     ctx.scale(scale, scale)
-    const P = new Painter(ctx, { families, emojiMap, theme })
+    const P = new Painter(ctx, { families, emojiMap, theme, emojiOpts: opt.emojiOpts })
+    P.ticks = opt.ticks
+    P.avatarImg = opt.avatarImage || null
+    P.avatarName = String(opt.name || '').trim()
+    const seed = hashString(P.avatarName || 'anon')
+    P.nameColor = opt.nameColor || NAME_COLORS[seed % NAME_COLORS.length]
+    P.avatarColor = opt.avatarColor || NAME_COLORS[(seed >>> 3) % NAME_COLORS.length]
 
     const style = opt.style || theme.style || 'glass'
     opt.resolvedStyle = style
@@ -769,17 +911,31 @@ async function paint(opt) {
     const L = layoutBubble(P, image, opt)
     const by = LAYOUT.bubble.anchor - L.h
     const p = LAYOUT.pill
+    const right = L.out
+    const edge = right ? W - margin : L.x
+    const place = (w, x) => (right ? edge - w - x : edge - x)
+
     if (opt.reactionBar !== false) {
         const pillTop = Math.min(p.y, by - p.gap - p.h)
         ctx.save()
-        ctx.translate(0, pillTop - p.y)
+        ctx.translate(place(p.w, p.x), pillTop - p.y)
         await drawEmojiBar(P, opt)
         ctx.restore()
     }
     await drawBubble(P, L, by)
     if (opt.menu !== false) {
-        if (style === 'native') drawNativeMenu(P, bg, labels, LAYOUT.bubble.anchor + LAYOUT.native.menu.top)
-        else drawMenu(P, bg, labels)
+        if (style === 'native') {
+            const n = LAYOUT.native.menu
+            drawNativeMenu(P, bg, labels, LAYOUT.bubble.anchor + n.top, right ? edge - n.w : edge)
+        } else {
+            const m = LAYOUT.menu
+            const dx = place(m.w, m.x)
+            P.dx = dx
+            ctx.save()
+            ctx.translate(dx, 0)
+            drawMenu(P, bg, labels)
+            ctx.restore()
+        }
     }
     return canvas
 }

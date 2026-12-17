@@ -394,6 +394,23 @@ Format warna yang didukung: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `r
 
 ---
 
+## Pengirim & Mode Bubble
+
+```js
+await render({ text: 'halo', from: 'me', bubbleMode: 2 })
+await render({ text: 'halo', from: 'other', bubbleMode: 3, name: 'Sinju', avatar: './pp.jpg' })
+```
+
+| Mode | Tampilan |
+|------|----------|
+| `1` | Bubble membulat (bawaan). |
+| `2` | Sudut runcing saja, tanpa foto profil. |
+| `3` | Sudut runcing + foto profil + nama pengirim berwarna (hanya untuk `from: 'other'`). |
+
+`from: 'other'` menaruh bubble, reaction bar, dan menu di kiri; `from: 'me'` di kanan dengan centang. Sisi kiri/kanan ketiganya selalu lurus.
+
+---
+
 ## Opsi `render()`
 
 | Opsi          | Tipe | Default | Keterangan |
@@ -407,6 +424,13 @@ Format warna yang didukung: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `r
 | `carrier`     | `string` | `'INDOSAT'` | Nama operator (status bar `classic`). `''` untuk menyembunyikan. |
 | `wifi`        | `boolean` | `true` | Ikon Wi-Fi di status bar `classic`. |
 | `batteryPercent` | `boolean` | `true` | Persen baterai di status bar `classic`. |
+| `from`        | `'other' \| 'me'` | `'other'` | Pengirim. `me` = bubble di kanan. |
+| `bubbleMode`  | `1 \| 2 \| 3` | `1` | Bentuk bubble (lihat di atas). |
+| `name`        | `string` | — | Nama pengirim (mode 3). |
+| `avatar`      | `Buffer \| string` | — | Foto profil (mode 3). Kosong = inisial berwarna. |
+| `nameColor`, `avatarColor` | `string` | otomatis | Warna nama / avatar. |
+| `ticks`       | `'read' \| 'delivered' \| 'sent' \| false` | `'read'` | Centang untuk `from: 'me'`. |
+| `androidEmoji` | `boolean \| string` | `true` | Emoji yang tidak ada di peta Apple diambil dari emoji Android (Noto). String = folder lokal. |
 | `colors`      | `object` | — | Override sebagian warna tema. |
 | `background`  | `string \| Buffer \| object` | — | Wallpaper / warna polos / override background. |
 | `time`        | `string` | jam sekarang | Jam di status bar, misalnya `'00.56'`. |

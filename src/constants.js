@@ -3,6 +3,7 @@
 const LAYOUT = Object.freeze({
     W: 590,
     H: 1280,
+    margin: 22,
     status: { x: 80, y: 40 },
     pill: {
         x: 22, y: 517, w: 461, h: 76, r: 38, cy: 555, size: 43, gap: 10,
@@ -10,11 +11,13 @@ const LAYOUT = Object.freeze({
         plus: { cx: 445, cy: 555, r: 24 },
     },
     bubble: {
-        x: 18, anchor: 673, r: 20, maxW: 468, maxH: 515, minW: 80,
+        anchor: 673, r: 20, sharp: 3, maxW: 468, maxH: 515, minW: 80,
         padL: 16, padR: 12, padT: 9, padB: 8,
         fontSize: 22.5, lineH: 29, base: 0.35,
         tsSize: 15, tsGap: 12, tsRow: 16, tsLift: 2,
         imgMinW: 240, imgMaxW: 360, imgMinH: 140,
+        nameSize: 19, nameH: 25, tickW: 17, tickGap: 3,
+        avatar: { size: 40, gap: 8 },
         reply: {
             m: 5, padL: 16, padR: 12, padT: 8, padB: 9, gap: 1, r: 12, barW: 4.5,
             nameSize: 18, nameH: 23, textSize: 17.5, lineH: 22, maxLines: 2,
@@ -34,8 +37,8 @@ const LAYOUT = Object.freeze({
     },
     native: {
         menu: {
-            top: 20, x: 26, w: 372, r: 20, rowH: 64, gap: 12,
-            labelX: 50, iconCx: 357, fontSize: 21.5, weight: 'regular',
+            top: 20, w: 372, r: 20, rowH: 64, gap: 12,
+            labelPad: 24, iconPad: 41, fontSize: 21.5, weight: 'regular',
             rows: [
                 { key: 'reply', icon: 'reply' },
                 { key: 'forward', icon: 'forward' },
@@ -91,6 +94,10 @@ const DEFAULTS = Object.freeze({
     format: 'png',
     quality: 92,
     scale: 1,
+    from: 'other',
+    bubbleMode: 1,
+    ticks: 'read',
+    androidEmoji: true,
     carrier: 'INDOSAT',
     wifi: true,
     batteryPercent: true,

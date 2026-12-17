@@ -33,6 +33,35 @@ async function main() {
     ]
     for (const [name, opts] of cases) await fs.writeFile(join(out, `case-${name}.png`), await iqc.render({ theme: 'blue', time: '00.56', ...opts }))
 
+    const origFetch = global.fetch
+    let hits = 0
+    const { createCanvas } = require('@napi-rs/canvas')
+    const stub = createCanvas(64, 64)
+    const sc = stub.getContext('2d')
+    sc.fillStyle = '#3ddc84'
+    sc.beginPath()
+    sc.arc(32, 32, 28, 0, Math.PI * 2)
+    sc.fill()
+    const stubPng = await stub.encode('png')
+    const offlineIqc = new IQC({ fonts, offline: false, logger: false, cacheDir: join(out, 'cache') })
+    global.fetch = async url => {
+        if (/notoemoji|noto-emoji|emoji-datasource/.test(String(url))) { hits++; return { ok: true, status: 200, arrayBuffer: async () => stubPng } }
+        return { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0) }
+    }
+    await fs.rm(join(out, 'cache'), { recursive: true, force: true })
+    await offlineIqc.render({ text: 'testing \u{1FAE9}', reactions: ['\u{1FAE9}'], offlineEmoji: true })
+    assert.ok(hits > 0)
+    global.fetch = origFetch
+
+    const side = [['other', 1], ['other', 2], ['other', 3], ['me', 1], ['me', 2], ['me', 3]]
+    for (const [from, mode] of side) {
+        for (const theme of ['whatsapp', 'blue']) {
+            const buf = await iqc.render({ theme, from, bubbleMode: mode, name: 'Sinju', text: 'testing pesan untuk cek garis lurus', reply, time: '00.56', androidEmoji: false })
+            assert.ok(buf.length > 1000)
+            await fs.writeFile(join(out, `mode-${theme}-${from}-${mode}.png`), buf)
+        }
+    }
+
     const themes = listThemes()
     for (const t of themes) {
         const buf = await iqc.render({ theme: t.name, time: '00.56', text: 'jangan ganggu pacarku jangan ganggu pacar ku', reply })

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.7 — 2026-12-17
+
+### Diubah
+- Rilis ini menggabungkan perubahan 1.0.5.
+
+## 1.0.5 — 2026-12-17
+
+### Ditambahkan
+- Opsi `from` (`other` kiri / `me` kanan) dengan warna bubble keluar dan centang.
+- Tiga mode bubble lewat `bubbleMode`: membulat, sudut runcing, dan sudut runcing + foto profil + nama.
+- Opsi `name`, `avatar`, `nameColor`, `avatarColor`, `ticks`.
+- Fallback emoji Android (Noto) untuk emoji yang tidak ada di peta Apple, opsi `androidEmoji`.
+- Key tema: `bubble.outBg/outText/outTime/tick/tickRead`, `reply.outBg/outBar/outName/outText`.
+
+### Diperbaiki
+- Reaction bar, bubble, dan menu sekarang sejajar lurus di sisi yang sama.
+- Emoji tak didukung tidak lagi tampil sebagai kotak kosong.
+
 ## 1.0.4 — 2026-11-30
 
 ### Dokumentasi

@@ -57,4 +57,11 @@ function luminance(color) {
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 }
 
-module.exports = { isObject, deepMerge, parseColor, toHex, alpha, mix, lighten, darken, luminance, clamp }
+function hashString(v) {
+    let h = 2166136261
+    const s = String(v)
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
+    return h >>> 0
+}
+
+module.exports = { hashString, isObject, deepMerge, parseColor, toHex, alpha, mix, lighten, darken, luminance, clamp }

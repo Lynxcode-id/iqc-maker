@@ -63,8 +63,8 @@ export interface Theme {
         }
     }
     pill: { bg: string; underlay: string | null; shadow: string; plusBg: string; plusIcon: string; border: string | null }
-    bubble: { bg: string; text: string; time: string; shadow: string; mediaTimeBg: string; mediaTimeText: string; tail: boolean }
-    reply: { bg: string; bar: string; name: string; text: string }
+    bubble: { bg: string; text: string; time: string; shadow: string; mediaTimeBg: string; mediaTimeText: string; tail: boolean; outBg?: string; outText?: string; outTime?: string; tick?: string; tickRead?: string }
+    reply: { bg: string; bar: string; name: string; text: string; outBg?: string; outBar?: string; outName?: string; outText?: string }
     menu: {
         shadow: string
         overlay: string
@@ -134,6 +134,14 @@ export interface AssetOptions {
 export interface RenderOptions extends AssetOptions {
     text?: string
     image?: ImageSource | null
+    from?: 'other' | 'me'
+    bubbleMode?: 1 | 2 | 3 | 'plain' | 'pointed' | 'avatar'
+    name?: string
+    avatar?: Buffer | string
+    nameColor?: string
+    avatarColor?: string
+    ticks?: 'read' | 'delivered' | 'sent' | false
+    androidEmoji?: boolean | string
     reply?: ReplyInput | null
     theme?: ThemeInput
     colors?: DeepPartial<Theme>

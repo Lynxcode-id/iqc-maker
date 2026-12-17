@@ -53,12 +53,21 @@ function buildTheme(def = {}) {
             mediaTimeBg: 'rgba(0,0,0,0.38)',
             mediaTimeText: '#ffffff',
             tail: true,
+            outBg: dark ? mix(accent, '#000000', 0.55) : mix(accent, '#ffffff', 0.78),
+            outText: ink,
+            outTime: dark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.45)',
+            tick: dark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.45)',
+            tickRead: '#53bdeb',
         },
         reply: {
             bg: dark ? mix(surface, accent, 0.18) : mix(accent, '#ffffff', 0.9),
             bar: accent,
             name: dark ? lighten(accent, 0.25) : darken(accent, 0.08),
             text: dark ? '#b5b5ba' : '#5b5b60',
+            outBg: dark ? alpha('#000000', 0.22) : alpha('#000000', 0.06),
+            outBar: accent,
+            outName: dark ? lighten(accent, 0.25) : darken(accent, 0.08),
+            outText: dark ? '#cfd3d6' : '#4a4a4f',
         },
         menu: {
             shadow: dark ? 'rgba(0,0,0,0.45)' : alpha(darken(accent, 0.5), 0.08),
@@ -101,8 +110,8 @@ const WHATSAPP = [
         overrides: {
             statusBar: { battery: { fill: '#ffffff', charging: '#34c759', border: 'rgba(255,255,255,0.55)', cap: 'rgba(255,255,255,0.55)' } },
             pill: { bg: '#1c1c1e', underlay: null, shadow: 'rgba(0,0,0,0.5)', plusBg: '#3a3a3c', plusIcon: '#c7c7cc', border: 'rgba(255,255,255,0.08)' },
-            bubble: { bg: '#1f1f22', text: '#ffffff', time: '#8d8d92', shadow: 'rgba(0,0,0,0.3)', tail: false },
-            reply: { bg: '#2a2a2e', bar: '#21c063', name: '#21c063', text: '#a8a8ad' },
+            bubble: { bg: '#1f1f22', text: '#ffffff', time: '#8d8d92', shadow: 'rgba(0,0,0,0.3)', tail: false, outBg: '#005c4b', outText: '#ffffff', outTime: 'rgba(255,255,255,0.6)', tick: 'rgba(255,255,255,0.6)', tickRead: '#53bdeb' },
+            reply: { bg: '#2a2a2e', bar: '#21c063', name: '#21c063', text: '#a8a8ad', outBg: '#025144', outBar: '#06cf9c', outName: '#06cf9c', outText: '#b9d6cf' },
             menu: {
                 card: 'rgba(30,30,32,0.9)', cardBorder: 'rgba(255,255,255,0.06)', separator: 'rgba(255,255,255,0.09)',
                 text: '#ffffff', icon: '#ffffff', danger: '#ff453a', shadow: 'rgba(0,0,0,0.55)',
@@ -121,8 +130,8 @@ const WHATSAPP = [
         overrides: {
             statusBar: { battery: { fill: '#000000', charging: '#34c759' } },
             pill: { bg: '#ffffff', underlay: null, shadow: 'rgba(0,0,0,0.12)', plusBg: '#ececee', plusIcon: '#6d6d72', border: 'rgba(0,0,0,0.05)' },
-            bubble: { bg: '#ffffff', text: '#000000', time: '#8a8a8e', shadow: 'rgba(0,0,0,0.08)', tail: false },
-            reply: { bg: '#f1f1f3', bar: '#1fa855', name: '#1fa855', text: '#6b6b70' },
+            bubble: { bg: '#ffffff', text: '#000000', time: '#8a8a8e', shadow: 'rgba(0,0,0,0.08)', tail: false, outBg: '#d9fdd3', outText: '#111b21', outTime: '#667781', tick: '#667781', tickRead: '#53bdeb' },
+            reply: { bg: '#f1f1f3', bar: '#1fa855', name: '#1fa855', text: '#6b6b70', outBg: '#cfeec8', outBar: '#06cf9c', outName: '#1fa855', outText: '#4f6b5b' },
             menu: {
                 card: 'rgba(255,255,255,0.92)', cardBorder: 'rgba(0,0,0,0.04)', separator: 'rgba(60,60,67,0.16)',
                 text: '#000000', icon: '#000000', danger: '#ff3b30', shadow: 'rgba(0,0,0,0.12)',
