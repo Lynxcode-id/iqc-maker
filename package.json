@@ -1,5 +1,5 @@
 {
-  "name": "@lynxcode-id/iqc-maker",
+  "name": "iqc-maker",
   "repository": "https://github.com/Lynxcode-id/iqc-maker.git",
   "version": "1.0.7",
   "description": "Generator fake chat WhatsApp gaya iPhone (iQC) dengan reply chat, font SF Pro, emoji Apple, tema bawaan WhatsApp iOS, dan 88 tema warna yang bisa dikustom penuh.",
