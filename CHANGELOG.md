@@ -1,9 +1,20 @@
 # Changelog
 
+## 1.0.8 — 2026-12-17
+
+### Ditambahkan
+- Dokumentasi interaktif di `docs/index.html`: playground dengan pratinjau langsung dan generator kode, galeri tema yang bisa dicari dan difilter, tabel opsi, contoh API, FAQ, dan changelog. Dibuat ulang dengan `npm run docs`.
+- Skrip `npm run docs` dan field `homepage` di `package.json`.
+
+### Diubah
+- Bagian README diperluas: pengirim, mode bubble, centang, dan fallback emoji Android.
+- Folder `docs` ikut terpublikasi di paket npm.
+
 ## 1.0.7 — 2026-12-17
 
 ### Diubah
 - Rilis ini menggabungkan perubahan 1.0.5.
+- Mode bubble 2 dan 3 sekarang punya sudut runcing (ekor) yang terlihat jelas di sisi kiri maupun kanan.
 
 ## 1.0.5 — 2026-12-17
 

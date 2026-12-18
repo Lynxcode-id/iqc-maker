@@ -627,7 +627,7 @@ async function drawBubble(P, L, by) {
 
     const shape = () => {
         if (pointed) {
-            const r = b.r, sh = b.sharp
+            const r = b.r, sh = 0
             rrPathCorners(ctx, bx, by, L.w, L.h, out ? [r, r, sh, r] : [r, r, r, sh])
         } else rrPath(ctx, bx, by, L.w, L.h, b.r)
     }
@@ -642,8 +642,20 @@ async function drawBubble(P, L, by) {
     ctx.fill()
     ctx.restore()
 
-    if (!pointed && t.bubble.tail !== false) {
-        const mx = v => (out ? bx + L.w - (v - bx) : v)
+    const mx = v => (out ? bx + L.w - (v - bx) : v)
+    if (pointed) {
+        const yb = by + L.h
+        ctx.save()
+        ctx.fillStyle = bg
+        ctx.beginPath()
+        ctx.moveTo(mx(bx + 2), yb - 26)
+        ctx.bezierCurveTo(mx(bx + 1), yb - 11, mx(bx - 4), yb - 2, mx(bx - 12), yb)
+        ctx.lineTo(mx(bx + 14), yb)
+        ctx.lineTo(mx(bx + 14), yb - 26)
+        ctx.closePath()
+        ctx.fill()
+        ctx.restore()
+    } else if (t.bubble.tail !== false) {
         ctx.save()
         ctx.fillStyle = bg
         ctx.beginPath()

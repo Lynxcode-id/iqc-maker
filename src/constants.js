@@ -17,7 +17,7 @@ const LAYOUT = Object.freeze({
         tsSize: 15, tsGap: 12, tsRow: 16, tsLift: 2,
         imgMinW: 240, imgMaxW: 360, imgMinH: 140,
         nameSize: 19, nameH: 25, tickW: 17, tickGap: 3,
-        avatar: { size: 40, gap: 8 },
+        avatar: { size: 40, gap: 14 },
         reply: {
             m: 5, padL: 16, padR: 12, padT: 8, padB: 9, gap: 1, r: 12, barW: 4.5,
             nameSize: 18, nameH: 23, textSize: 17.5, lineH: 22, maxLines: 2,

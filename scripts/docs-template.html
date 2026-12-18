@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iqc-maker — Dokumentasi interaktif</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#14161a;--mute:#5d6470;--line:#e3e6eb;--acc:#0a84ff;--acc-ink:#fff;--code:#0f1115;--code-ink:#e8eaed;--chip:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0f12;--panel:#161a1f;--ink:#eceff3;--mute:#9aa3af;--line:#262c34;--chip:#1f252d}}
+:root[data-theme=dark]{--bg:#0d0f12;--panel:#161a1f;--ink:#eceff3;--mute:#9aa3af;--line:#262c34;--chip:#1f252d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--chip);padding:.1em .4em;border-radius:5px;font-size:.88em}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px;border-right:1px solid var(--line);background:var(--panel)}
+nav.side .brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+nav.side .ver{color:var(--mute);font-size:12px;margin-bottom:18px}
+nav.side a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);font-weight:500}
+nav.side a.on,nav.side a:hover{background:var(--chip);color:var(--ink);text-decoration:none}
+main{padding:36px clamp(16px,4vw,56px) 80px;max-width:1080px;width:100%}
+section{margin-bottom:64px;scroll-margin-top:20px}
+h1{font-size:34px;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:16px;margin:22px 0 8px}
+p.lead{color:var(--mute);font-size:17px;margin:0 0 18px;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn,button.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{appearance:none;border:0;background:transparent;color:var(--mute);padding:6px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--chip);color:var(--ink)}
+.codebox{position:relative}
+pre{margin:0;background:var(--code);color:var(--code-ink);padding:16px 16px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.55}
+.copy{position:absolute;top:8px;right:8px;font-size:12px;padding:4px 9px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin-bottom:56px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{background:var(--chip);border-radius:99px;padding:4px 11px;font-size:12px;font-weight:600;color:var(--mute)}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--mute)}
+.form .full{grid-column:1/-1}
+input[type=text],select,textarea,input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
+textarea{resize:vertical;min-height:62px}
+.checks{display:flex;gap:14px;flex-wrap:wrap}
+.checks label{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:500}
+.phone{width:300px;aspect-ratio:590/1280;border-radius:34px;overflow:hidden;position:relative;border:6px solid #000;box-shadow:0 12px 40px rgba(0,0,0,.25);transition:background .3s}
+.phone .sb{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;font-size:11px;font-weight:700}
+.phone .stage{position:absolute;left:0;right:0;top:41%;padding:0 11px}
+.pill{height:36px;border-radius:99px;display:flex;gap:6px;align-items:center;padding:0 10px;font-size:15px;width:max-content;margin-bottom:6px}
+.pill i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;opacity:.7}
+.stage .line{display:flex;align-items:flex-end;gap:6px}
+.stage.me .line{justify-content:flex-end}
+.stage.me .pill{margin-left:auto}
+.av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.bub{padding:6px 9px 5px;font-size:12px;line-height:1.35;max-width:190px;position:relative;border-radius:11px;transition:all .25s}
+.bub b{display:block;font-size:10.5px;margin-bottom:1px}
+.bub small{font-size:8.5px;opacity:.6;margin-left:7px}
+.bub.tl{border-bottom-left-radius:0}
+.bub.tl::after{content:"";position:absolute;left:-5px;bottom:0;width:6px;height:9px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 100%,100% 0);border-bottom-left-radius:0}
+.bub.tr{border-bottom-right-radius:0}
+.bub.tr::after{content:"";position:absolute;right:-5px;bottom:0;width:6px;height:9px;background:inherit;clip-path:polygon(0 0,100% 100%,0 100%,0 0)}
+.menu{margin-top:6px;width:150px;border-radius:12px;padding:3px 0;font-size:11px}
+.stage.me .menu{margin-left:auto}
+.menu div{padding:5px 11px;display:flex;justify-content:space-between}
+.menu div+div{border-top:1px solid rgba(128,128,128,.2)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mode{cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.mode.on{border-color:var(--acc)}
+.mode h4{margin:0 0 4px}
+.mode p{margin:6px 0 0;color:var(--mute);font-size:13px}
+.mini{height:62px;border-radius:10px;background:var(--bg);display:flex;align-items:flex-end;padding:8px;gap:5px}
+.mini .b{background:#2a3038;color:#fff;font-size:11px;padding:6px 10px;border-radius:11px}
+.mini .b.p{border-bottom-left-radius:0}
+.mini .a{width:18px;height:18px;border-radius:50%;background:#3dbb7a}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tools input{max-width:260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--mute);padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.th{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}
+.th:hover{border-color:var(--acc)}
+.th .sw{height:70px;position:relative}
+.th .sw i{position:absolute;bottom:8px;border-radius:8px;height:14px;width:48px}
+.th .sw i.a{left:8px}
+.th .sw i.b{right:8px}
+.th .meta{padding:8px 10px}
+.th .meta b{display:block;font-size:13px}
+.th .meta span{font-size:11px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px;padding:2px 16px}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
+details p,details ul{margin:0 0 14px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.log h3{margin:0}
+.log .rel{border-left:3px solid var(--line);padding-left:16px;margin-bottom:22px}
+.log .rel.cur{border-color:var(--acc)}
+.log ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+.menu-btn{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav.side{position:static;height:auto;display:flex;gap:6px;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}nav.side .brand,nav.side .ver{width:100%;margin:0}.hero,.pg{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.phone{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" id="nav">
+<div class="brand">iqc-maker</div>
+<div class="ver">v__VERSION__</div>
+<a href="#mulai">Mulai</a>
+<a href="#instalasi">Instalasi</a>
+<a href="#playground">Playground</a>
+<a href="#mode">Mode bubble</a>
+<a href="#tema">Galeri tema</a>
+<a href="#opsi">Opsi render()</a>
+<a href="#api">API</a>
+<a href="#emoji">Font & emoji</a>
+<a href="#bot">Plugin bot</a>
+<a href="#faq">FAQ</a>
+<a href="#changelog">Changelog</a>
+<div style="margin-top:14px"><button class="btn" id="mode-toggle" style="width:100%">Ganti tampilan</button></div>
+</nav>
+<main>
+<section id="mulai">
+<div class="hero">
+<div>
+<h1>iqc-maker</h1>
+<p class="lead">Bikin gambar fake chat WhatsApp gaya iPhone lengkap dengan reaction bar, menu, reply, avatar, centang, dan puluhan tema warna.</p>
+<div class="row">
+<a class="btn pri" href="#playground">Coba playground</a>
+<a class="btn" href="https://github.com/Lynxcode-id/iqc-maker">GitHub</a>
+<a class="btn" href="https://www.npmjs.com/package/iqc-maker">npm</a>
+</div>
+<div class="badges"><span class="badge">Node.js ≥ 18</span><span class="badge">ESM + CJS</span><span class="badge">TypeScript</span><span class="badge">__THEMECOUNT__ tema</span><span class="badge">MIT</span></div>
+</div>
+<div class="card">
+<div class="tabs" data-tabs="quick">
+<button class="on" data-k="esm">ESM</button>
+<button data-k="cjs">CommonJS</button>
+<button data-k="str">String</button>
+</div>
+<div class="codebox"><pre id="quick"></pre><button class="btn copy" data-copy="quick">Salin</button></div>
+</div>
+</div>
+</section>
+
+<section id="instalasi">
+<h2>Instalasi</h2>
+<p class="lead">Pilih package manager lu.</p>
+<div class="card">
+<div class="tabs" data-tabs="install">
+<button class="on" data-k="npm">npm</button>
+<button data-k="yarn">yarn</button>
+<button data-k="pnpm">pnpm</button>
+<button data-k="bun">bun</button>
+</div>
+<div class="codebox"><pre id="install"></pre><button class="btn copy" data-copy="install">Salin</button></div>
+</div>
+</section>
+
+<section id="playground">
+<h2>Playground</h2>
+<p class="lead">Atur opsi di kiri, pratinjau langsung di kanan, lalu salin kodenya. Pratinjau ini simulasi tampilan, hasil asli dirender oleh canvas.</p>
+<div class="pg">
+<div>
+<div class="card">
+<div class="form">
+<label class="full">Teks<textarea id="f-text">anjay u bohong</textarea></label>
+<label>Tema<select id="f-theme"></select></label>
+<label>Pengirim<select id="f-from"><option value="other">Orang lain (kiri)</option><option value="me">Kita (kanan)</option></select></label>
+<label>Mode bubble<select id="f-mode"><option value="1">1 — membulat</option><option value="2">2 — sudut runcing</option><option value="3">3 — runcing + pp</option></select></label>
+<label>Centang<select id="f-ticks"><option value="read">read</option><option value="delivered">delivered</option><option value="sent">sent</option><option value="false">tanpa</option></select></label>
+<label>Nama (mode 3)<input type="text" id="f-name" value="manx"></label>
+<label>Jam<input type="text" id="f-time" value="11.50"></label>
+<label>Reply nama<input type="text" id="f-rname" placeholder="kosong = tanpa reply"></label>
+<label>Reply teks<input type="text" id="f-rtext"></label>
+<label>Bahasa menu<select id="f-locale"><option>id</option><option>en</option><option>ms</option><option>jv</option><option>su</option><option>es</option><option>pt</option><option>ar</option><option>ja</option></select></label>
+<label>Skala<select id="f-scale"><option>1</option><option>2</option><option>3</option></select></label>
+<div class="full checks">
+<label><input type="checkbox" id="f-bar" checked> Reaction bar</label>
+<label><input type="checkbox" id="f-menu" checked> Menu</label>
+<label><input type="checkbox" id="f-sb" checked> Status bar</label>
+<label><input type="checkbox" id="f-android" checked> Emoji Android fallback</label>
+</div>
+</div>
+</div>
+<h3>Kode</h3>
+<div class="codebox"><pre id="gen"></pre><button class="btn copy" data-copy="gen">Salin</button></div>
+</div>
+<div class="phone" id="phone">
+<div class="sb"><span>11.50</span><span>4G ▮▮▮</span></div>
+<div class="stage" id="stage"></div>
+</div>
+</div>
+</section>
+
+<section id="mode">
+<h2>Pengirim & mode bubble</h2>
+<p class="lead">Klik mode untuk mengaturnya di playground. Bar emoji, bubble, dan menu selalu sejajar di satu sisi.</p>
+<div class="modes" id="modes"></div>
+<div class="tw" style="margin-top:16px"><table><thead><tr><th>Opsi</th><th>Nilai</th><th>Efek</th></tr></thead><tbody>
+<tr><td><code>from</code></td><td><code>'other'</code></td><td>Bubble, bar, dan menu di kiri.</td></tr>
+<tr><td><code>from</code></td><td><code>'me'</code></td><td>Semuanya di kanan, warna bubble keluar, ada centang.</td></tr>
+<tr><td><code>bubbleMode</code></td><td><code>1 | 2 | 3</code></td><td>Alias: <code>plain</code>, <code>pointed</code>, <code>avatar</code>.</td></tr>
+<tr><td><code>avatar</code></td><td>path / URL / Buffer</td><td>Foto profil mode 3. Kosong = inisial berwarna.</td></tr>
+<tr><td><code>ticks</code></td><td><code>'read' | 'delivered' | 'sent' | false</code></td><td>Centang untuk <code>from: 'me'</code>.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tema">
+<h2>Galeri tema</h2>
+<p class="lead">Klik tema untuk memilihnya di playground dan menyalin namanya.</p>
+<div class="tools">
+<input type="text" id="t-q" placeholder="Cari tema…">
+<div class="chips" id="t-cat"></div>
+</div>
+<div class="themes" id="themes"></div>
+</section>
+
+<section id="opsi">
+<h2>Opsi <code>render()</code></h2>
+<p class="lead">Semua opsi opsional kecuali <code>text</code> atau <code>image</code>.</p>
+<div class="tools"><input type="text" id="o-q" placeholder="Filter opsi…"></div>
+<div class="tw"><table><thead><tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Keterangan</th></tr></thead><tbody id="opts"></tbody></table></div>
+</section>
+
+<section id="api">
+<h2>API</h2>
+<div class="card">
+<div class="tabs" data-tabs="api">
+<button class="on" data-k="render">render</button>
+<button data-k="inst">IQC</button>
+<button data-k="cfg">configure</button>
+<button data-k="pre">preload</button>
+<button data-k="theme">tema</button>
+</div>
+<div class="codebox"><pre id="api-code"></pre><button class="btn copy" data-copy="api-code">Salin</button></div>
+</div>
+</section>
+
+<section id="emoji">
+<h2>Font & emoji</h2>
+<p class="lead">Font SF Pro dan peta emoji Apple diunduh sekali lalu disimpan di cache. Emoji yang tidak ada di peta Apple otomatis diambil dari emoji Android (Noto).</p>
+<div class="card">
+<div class="tabs" data-tabs="emo">
+<button class="on" data-k="def">Bawaan</button>
+<button data-k="off">Offline</button>
+<button data-k="loc">Folder lokal</button>
+<button data-k="font">Font sendiri</button>
+</div>
+<div class="codebox"><pre id="emo"></pre><button class="btn copy" data-copy="emo">Salin</button></div>
+</div>
+</section>
+
+<section id="bot">
+<h2>Plugin bot (Baileys)</h2>
+<div class="card">
+<div class="codebox"><pre id="bot-code"></pre><button class="btn copy" data-copy="bot-code">Salin</button></div>
+</div>
+</section>
+
+<section id="faq">
+<h2>FAQ</h2>
+<details><summary>Emoji tampil sebagai kotak kosong?</summary><p>Pastikan <code>androidEmoji</code> tidak <code>false</code> dan server bot punya akses internet ke <code>fonts.gstatic.com</code>, <code>raw.githubusercontent.com</code>, atau <code>cdn.jsdelivr.net</code>. Hasil unduhan disimpan di <code>&lt;cacheDir&gt;/emoji-android</code>.</p></details>
+<details><summary>Parse error di bot saat memakai modul?</summary><p>Modul ini tidak memakai operator <code>||=</code> maupun <code>??=</code>, jadi aman untuk loader lama.</p></details>
+<details><summary>Bot jalan di server tanpa internet?</summary><p>Jalankan <code>preload()</code> sekali di mesin yang ada internet, salin folder cache, lalu pakai <code>offline: true</code>.</p></details>
+<details><summary>Bagaimana mengubah warna bubble keluar?</summary><p>Lewat <code>colors</code>: <code>{ bubble: { outBg: '#005c4b', outText: '#fff' } }</code>.</p></details>
+<details><summary>Kenapa npm menolak publish?</summary><p>Versi di <code>package.json</code> harus naik setiap rilis. Naikkan versi, lalu <code>npm publish --access public</code>.</p></details>
+</section>
+
+<section id="changelog" class="log">
+<h2>Changelog</h2>
+__CHANGELOG__
+</section>
+</main>
+</div>
+<div class="toast" id="toast">Tersalin</div>
+<script>
+const THEMES=__THEMES__;
+const VERSION="__VERSION__";
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1400)};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+const SNIP={
+quick:{
+esm:`import { render } from 'iqc-maker'
+import { writeFile } from 'node:fs/promises'
+
+const png = await render({
+    text: 'jangan ganggu pacarku',
+    from: 'other',
+    bubbleMode: 3,
+    name: 'Lynx Decode',
+    theme: 'whatsapp'
+})
+
+await writeFile('iqc.png', png)`,
+cjs:`const { render } = require('iqc-maker')
+const fs = require('fs')
+
+render({ text: 'halo dunia', theme: 'blue' })
+    .then(png => fs.writeFileSync('iqc.png', png))`,
+str:`const png = await render('langsung string juga bisa')`},
+install:{npm:'npm install iqc-maker',yarn:'yarn add iqc-maker',pnpm:'pnpm add iqc-maker',bun:'bun add iqc-maker'},
+api:{
+render:`const buffer = await render({
+    text: 'halo',
+    theme: 'whatsapp',
+    from: 'me',
+    bubbleMode: 2,
+    ticks: 'read',
+    format: 'png',
+    scale: 2
+})`,
+inst:`const iqc = new IQC({
+    theme: 'dark-blue',
+    locale: 'id',
+    cacheDir: './cache',
+    logger: false
+})
+
+const png = await iqc.render({ text: 'pakai instance' })`,
+cfg:`configure({ theme: 'black', locale: 'id', carrier: 'TELKOMSEL' })`,
+pre:`const info = await preload()
+console.log(info)`,
+theme:`import { listThemes, getTheme, registerTheme, createTheme } from 'iqc-maker'
+
+registerTheme('lynx', { extends: 'black', reply: { bar: '#ff2d55', name: '#ff2d55' } })
+
+await render({ text: 'tema custom', theme: 'lynx' })
+
+await render({
+    text: 'override sebagian',
+    theme: 'blue',
+    colors: { bubble: { outBg: '#005c4b' } }
+})`},
+emo:{
+def:`await render({ text: 'halo 😈 🫩' })`,
+off:`const iqc = new IQC({ offline: true, cacheDir: './cache' })
+await iqc.preload()`,
+loc:`await render({ text: 'halo', androidEmoji: './emoji-android' })`,
+font:`await render({
+    text: 'halo',
+    fonts: { regular: './SF-Regular.otf', semibold: './SF-Semibold.otf', bold: './SF-Bold.otf' }
+})`},
+bot:`const { render } = require('iqc-maker')
+
+module.exports = {
+    command: ['iqc'],
+    async run(sock, m, { text }) {
+        const png = await render({
+            text,
+            theme: 'whatsapp',
+            from: m.fromMe ? 'me' : 'other',
+            bubbleMode: 3,
+            name: m.pushName
+        })
+        await sock.sendMessage(m.chat, { image: png, caption: 'iqc-maker' }, { quoted: m })
+    }
+}`};
+
+function setupTabs(id,store,target){
+const box=document.querySelector(`[data-tabs="${id}"]`);
+const draw=k=>{box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$(target).textContent=store[k]};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)draw(b.dataset.k)});
+draw(box.querySelector('button.on').dataset.k)}
+setupTabs('quick',SNIP.quick,'#quick');
+setupTabs('install',SNIP.install,'#install');
+setupTabs('api',SNIP.api,'#api-code');
+setupTabs('emo',SNIP.emo,'#emo');
+$('#bot-code').textContent=SNIP.bot;
+
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-copy]');
+if(!b)return;
+navigator.clipboard.writeText($('#'+b.dataset.copy).textContent).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))});
+
+const sel=$('#f-theme');
+THEMES.forEach(t=>{const o=document.createElement('option');o.value=t.name;o.textContent=t.label;sel.appendChild(o)});
+sel.value='whatsapp';
+
+const ids=['text','theme','from','mode','ticks','name','time','rname','rtext','locale','scale'];
+const F={};ids.forEach(i=>F[i]=$('#f-'+i));
+['bar','menu','sb','android'].forEach(i=>F[i]=$('#f-'+i));
+
+function themeOf(n){return THEMES.find(t=>t.name===n)||THEMES[0]}
+function update(){
+const t=themeOf(F.theme.value);
+const me=F.from.value==='me';
+const mode=Number(F.mode.value);
+const ph=$('#phone');
+ph.style.background=`linear-gradient(180deg,${t.bg.join(',')})`;
+ph.querySelector('.sb').style.color=t.ink;
+const st=$('#stage');
+st.className='stage'+(me?' me':'');
+const bubBg=me?t.out:t.in;
+const txt=me?t.outText:t.text;
+const cls=mode===1?'':(me?' tr':' tl');
+const showAv=mode===3&&!me;
+const nameHtml=showAv&&F.name.value?`<b style="color:#e8a33d">${esc(F.name.value)}</b>`:'';
+const rep=F.rname.value||F.rtext.value?`<div style="background:rgba(128,128,128,.22);border-left:3px solid ${t.accent};border-radius:6px;padding:3px 6px;margin-bottom:4px;font-size:10px"><b style="color:${t.accent}">${esc(F.rname.value)}</b>${esc(F.rtext.value)}</div>`:'';
+const ticks=me&&F.ticks.value!=='false'?`<small style="color:${F.ticks.value==='read'?'#53bdeb':'inherit'}">${F.ticks.value==='sent'?'✓':'✓✓'}</small>`:'';
+const av=showAv?`<div class="av" style="background:#3dbb7a">${esc((F.name.value||'?')[0].toUpperCase())}</div>`:'';
+const bar=F.bar.checked?`<div class="pill" style="background:${t.pillBg};color:${t.ink}">😈 🥱 ⚡ 🔥 <i style="background:${t.out}">+</i></div>`:'';
+const menu=F.menu.checked?`<div class="menu" style="background:${t.pillBg};color:${t.ink}"><div>Balas<span>↩</span></div><div>Teruskan<span>↪</span></div><div>Salin<span>▢</span></div><div style="color:#ff453a">Hapus<span>🗑</span></div></div>`:'';
+const left=showAv?28:0;
+st.innerHTML=`<div style="padding-left:${me?0:left}px">${bar}</div><div class="line">${av}<div class="bub${cls}" style="background:${bubBg};color:${txt}">${nameHtml}${rep}${esc(F.text.value)||'&nbsp;'}<small>${esc(F.time.value)}</small>${ticks}</div></div><div style="padding-left:${me?0:left}px">${menu}</div>`;
+gen()}
+
+function gen(){
+const o=[];
+const add=(k,v)=>o.push(`    ${k}: ${typeof v==='string'?`'${v.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n')}'`:v}`);
+add('text',F.text.value);
+if(F.theme.value!=='whatsapp')add('theme',F.theme.value);
+if(F.from.value!=='other')add('from',F.from.value);
+if(F.mode.value!=='1')add('bubbleMode',Number(F.mode.value));
+if(F.mode.value==='3'&&F.from.value==='other'&&F.name.value)add('name',F.name.value);
+if(F.from.value==='me'&&F.ticks.value!=='read')add('ticks',F.ticks.value==='false'?false:F.ticks.value);
+if(F.time.value)add('time',F.time.value);
+if(F.rname.value||F.rtext.value)o.push(`    reply: { name: '${F.rname.value.replace(/'/g,"\\'")}', text: '${F.rtext.value.replace(/'/g,"\\'")}' }`);
+if(F.locale.value!=='id')add('locale',F.locale.value);
+if(F.scale.value!=='1')add('scale',Number(F.scale.value));
+if(!F.bar.checked)add('reactionBar',false);
+if(!F.menu.checked)add('menu',false);
+if(!F.sb.checked)add('statusBar',false);
+if(!F.android.checked)add('androidEmoji',false);
+$('#gen').textContent=`import { render } from 'iqc-maker'\n\nconst png = await render({\n${o.join(',\n')}\n})`}
+
+Object.values(F).forEach(el=>el.addEventListener('input',update));
+
+const MODES=[
+['1','Membulat','Bubble standar dengan sudut membulat.',''],
+['2','Sudut runcing','Satu sudut runcing, tanpa foto profil.',' p'],
+['3','Runcing + pp','Sudut runcing, foto profil, dan nama pengirim berwarna.',' p']];
+$('#modes').innerHTML=MODES.map(m=>`<div class="mode" data-m="${m[0]}"><div class="mini">${m[0]==='3'?'<div class="a"></div>':''}<div class="b${m[3]}">${m[0]==='3'?'halo':'halo bre'}</div></div><h4 style="margin-top:10px">Mode ${m[0]} — ${m[1]}</h4><p>${m[2]}</p></div>`).join('');
+function markMode(){document.querySelectorAll('.mode').forEach(e=>e.classList.toggle('on',e.dataset.m===F.mode.value))}
+$('#modes').addEventListener('click',e=>{const m=e.target.closest('.mode');if(!m)return;F.mode.value=m.dataset.m;markMode();update();location.hash='#playground'});
+F.mode.addEventListener('input',markMode);
+
+let cat='semua';
+const cats=['semua',...new Set(THEMES.map(t=>t.category))];
+$('#t-cat').innerHTML=cats.map(c=>`<span class="chip${c===cat?' on':''}" data-c="${c}">${c}</span>`).join('');
+function drawThemes(){
+const q=$('#t-q').value.toLowerCase();
+const list=THEMES.filter(t=>(cat==='semua'||t.category===cat)&&(t.name+t.label).toLowerCase().includes(q));
+$('#themes').innerHTML=list.map(t=>`<button class="th" data-n="${t.name}"><div class="sw" style="background:linear-gradient(180deg,${t.bg.join(',')})"><i class="a" style="background:${t.in}"></i><i class="b" style="background:${t.out}"></i></div><div class="meta"><b>${esc(t.label)}</b><span>${t.name} · ${t.mode}</span></div></button>`).join('')||'<p style="color:var(--mute)">Tidak ada tema.</p>'}
+$('#t-q').addEventListener('input',drawThemes);
+$('#t-cat').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;cat=c.dataset.c;document.querySelectorAll('#t-cat .chip').forEach(x=>x.classList.toggle('on',x===c));drawThemes()});
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;F.theme.value=b.dataset.n;update();navigator.clipboard.writeText(b.dataset.n).then(()=>toast(`Tema ${b.dataset.n} dipilih`),()=>toast(`Tema ${b.dataset.n} dipilih`))});
+
+const OPTS=[
+['text','string','—','Isi pesan. Mendukung \\n dan emoji.'],
+['image','Buffer | string','null','Gambar di dalam bubble.'],
+['reply','{ name, text, color? }','null','Bubble reply.'],
+['theme','string | object','whatsapp','Nama tema, alias, atau objek tema.'],
+['from','other | me','other','Pengirim. me = kanan.'],
+['bubbleMode','1 | 2 | 3','1','Bentuk bubble.'],
+['name','string','—','Nama pengirim (mode 3).'],
+['avatar','Buffer | string','—','Foto profil (mode 3).'],
+['nameColor','string','otomatis','Warna nama pengirim.'],
+['avatarColor','string','otomatis','Warna avatar inisial.'],
+['ticks','read | delivered | sent | false','read','Centang untuk from: me.'],
+['androidEmoji','boolean | string','true','Fallback emoji Android (Noto). String = folder lokal.'],
+['style','native | glass','ikut tema','Paksa gaya menu.'],
+['statusBarStyle','classic | notch','ikut tema','Gaya status bar.'],
+['carrier','string','INDOSAT','Nama operator.'],
+['wifi','boolean','true','Ikon Wi-Fi status bar classic.'],
+['batteryPercent','boolean','true','Persen baterai status bar classic.'],
+['colors','object','—','Override sebagian warna tema.'],
+['background','string | Buffer | object','—','Wallpaper atau override background.'],
+['time','string','jam sekarang','Jam di status bar.'],
+['bubbleTime','string','= time','Jam di dalam bubble.'],
+['timeZone','string','Asia/Jakarta','Zona waktu bila time kosong.'],
+['network','string','4G','4G, 5G, LTE, wifi, atau kosong.'],
+['signal','0–4','4','Bar sinyal.'],
+['battery','0–100','90','Persen baterai.'],
+['charging','boolean','true','Ikon petir dan baterai hijau.'],
+['reactions','string[]','😈 🥱 ⚡ 🔥 😒 😹 🤭','Maksimal 7 emoji.'],
+['locale','string','id','Bahasa label menu.'],
+['labels','object','—','Label menu custom.'],
+['statusBar','boolean','true','Tampilkan status bar.'],
+['reactionBar','boolean','true','Tampilkan reaction bar.'],
+['menu','boolean','true','Tampilkan menu.'],
+['format','string','png','png, jpeg, webp, avif.'],
+['quality','1–100','92','Kualitas jpeg/webp/avif.'],
+['scale','0.25–4','1','Resolusi output (dasar 590×1280).'],
+['output','buffer | canvas','buffer','canvas = objek Canvas mentah.'],
+['cacheDir','string','~/.cache/iqc-maker','Lokasi cache.'],
+['fonts','object','SF Pro','Font sendiri.'],
+['emoji','string | Buffer | object | false','emoji Apple','Sumber peta emoji.'],
+['offline','boolean','false','Tanpa unduhan.'],
+['timeout','number','60000','Timeout unduhan (ms).'],
+['logger','function | false','emitWarning','Penampung peringatan.']];
+function drawOpts(){
+const q=$('#o-q').value.toLowerCase();
+$('#opts').innerHTML=OPTS.filter(o=>o.join(' ').toLowerCase().includes(q)).map(o=>`<tr><td><code>${esc(o[0])}</code></td><td>${esc(o[1])}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td></tr>`).join('')}
+$('#o-q').addEventListener('input',drawOpts);
+
+const links=[...document.querySelectorAll('nav.side a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+$('#mode-toggle').addEventListener('click',()=>{
+const r=document.documentElement;
+const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+r.dataset.theme=dark?'light':'dark'});
+
+drawThemes();drawOpts();markMode();update();
+</script>
+</body>
+</html>

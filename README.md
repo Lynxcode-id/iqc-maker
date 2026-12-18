@@ -17,12 +17,15 @@ lengkap dengan bubble reply, font SF Pro, emoji Apple, dan **88 tema warna** yan
 
 ---
 
+> **Dokumentasi interaktif:** buka `docs/index.html` (di paket: `node_modules/iqc-maker/docs/index.html`) untuk playground, galeri tema, dan generator kode. Bikin ulang dengan `npm run docs`.
+
 ## Daftar Isi
 
 - [Fitur](#fitur)
 - [Instalasi](#instalasi)
 - [Mulai Cepat](#mulai-cepat)
 - [Reply Chat](#reply-chat)
+- [Pengirim & Mode Bubble](#pengirim--mode-bubble)
 - [Tema](#tema)
   - [Daftar tema bawaan](#daftar-tema-bawaan)
   - [Alias Bahasa Indonesia](#alias-bahasa-indonesia)
@@ -407,6 +410,18 @@ await render({ text: 'halo', from: 'other', bubbleMode: 3, name: 'Sinju', avatar
 | `2` | Sudut runcing saja, tanpa foto profil. |
 | `3` | Sudut runcing + foto profil + nama pengirim berwarna (hanya untuk `from: 'other'`). |
 
+```js
+await render({ text: 'oke', from: 'me', ticks: 'sent' })
+await render({ text: 'halo 🫩', androidEmoji: './emoji-android' })
+```
+
+| `ticks` | Tampilan |
+|---------|----------|
+| `'read'` | Dua centang biru (bawaan). |
+| `'delivered'` | Dua centang abu-abu. |
+| `'sent'` | Satu centang abu-abu. |
+| `false` | Tanpa centang. |
+
 `from: 'other'` menaruh bubble, reaction bar, dan menu di kiri; `from: 'me'` di kanan dengan centang. Sisi kiri/kanan ketiganya selalu lurus.
 
 ---
@@ -530,6 +545,8 @@ render({ text: 'halo', labels: { reply: 'Bales cuy', delete: 'Buang' } })
 ---
 
 ## Font, emoji & cache
+
+Emoji yang ada di peta Apple dipakai apa adanya, termasuk di reaction bar. Emoji yang tidak ada di peta Apple otomatis diambil dari emoji Android (Noto), disimpan di `<cacheDir>/emoji-android`, lalu dipakai ulang dari cache. Kalau tidak ketemu di mana pun, emoji dilewati, tidak tampil sebagai kotak kosong. Matikan dengan `androidEmoji: false`, atau arahkan ke folder lokal berisi `<kode-emoji>.png` dengan `androidEmoji: './folder'`.
 
 - **Font**: saat pertama kali dipakai, SF Pro Text (Regular/Semibold/Bold) diunduh lalu disimpan di `cacheDir/fonts`. Kalau gagal, otomatis pakai Inter, lalu font sistem. Kalau weight Semibold/Bold nggak ada, tebal huruf disimulasikan.
 - **Emoji**: emoji map Apple (filenya cukup besar, cuma sekali unduh) disimpan di `cacheDir/emoji`. Kalau gagal, dipakai emoji sistem.
